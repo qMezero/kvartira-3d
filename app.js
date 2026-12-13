@@ -23,6 +23,7 @@ const CUT = 1.15;   // высота «среза» стен в обзоре вс
 const VIEW = !!window.KV_VIEW;
 if (VIEW) document.body.classList.add('viewer');
 const JOY = { x: 0, y: 0, id: null };   // экранный джойстик (ходьба пальцем)
+const TP = new Map();   // пальцы на сцене (просмотрщик): двумя — щипок
 
 /* ============================== КАТАЛОГИ ============================== */
 const FURN = {
@@ -811,6 +812,7 @@ cv.addEventListener('pointermove', e => {
   }
   if (down.op) { const { r, o, w } = down.op, u = wallHit(e, r, w); if (u == null) return; o.off = Math.round(clamp(u - down.op.grab, 0, Math.max(0, w.L - o.w))); showOpGhost(r, o, w);
     $('#hint').innerHTML = `${o.type === 'window' ? 'Окно' : o.type === 'door' ? 'Дверь' : 'Проём'}: <b>${o.off} см</b> от начала стены, <b>${Math.round(w.L - o.off - o.w)} см</b> до конца · отпустите — стена перестроится`; return; }
+  if (VIEW && TP.size > 1) return;   // двумя пальцами — щипок, не поворот головы
   if (mode === 'fp') { fp.yaw = down.yaw - dx * 0.0042; fp.pitch = clamp(down.pitch - dy * 0.0042, -1.45, 1.45); req(); }
 });
 cv.addEventListener('pointerup', e => {
@@ -1874,6 +1876,17 @@ function enterRoomAt(x, z) { if (!P.whole) return; const r = P.rooms.find(q => i
 /* ============================== ПРОСМОТРЩИК ДЛЯ ТЕЛЕФОНА ============================== */
 function setupViewer() {
   document.title = 'Квартира 3D — просмотр';
+  /* Safari на iPhone не слушается user-scalable=no и забирает щипок себе (масштаб страницы) — до сцены жест не доходил */
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
+  document.addEventListener('touchmove', e => { if (e.touches.length > 1 || e.target === cv) e.preventDefault(); }, { passive: false });
+  document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
+  /* щипок внутри (режим «Внутри»): угол обзора — как зум камеры телефона; в обзоре щипок обрабатывает OrbitControls */
+  let pinch0 = null;
+  cv.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; TP.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (TP.size === 2) { const [a, b] = [...TP.values()]; pinch0 = { d: Math.hypot(a.x - b.x, a.y - b.y), fov: camera.fov }; } });
+  cv.addEventListener('pointermove', e => { if (!TP.has(e.pointerId)) return; TP.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (TP.size === 2 && pinch0 && mode === 'fp') { const [a, b] = [...TP.values()], d = Math.hypot(a.x - b.x, a.y - b.y); camera.fov = clamp(pinch0.fov * pinch0.d / Math.max(20, d), 25, 100); camera.updateProjectionMatrix(); poke(); } });
+  const tpEnd = e => { TP.delete(e.pointerId); if (TP.size < 2) pinch0 = null; };
+  cv.addEventListener('pointerup', tpEnd); cv.addEventListener('pointercancel', tpEnd);
   const joy = document.createElement('div'); joy.id = 'joy'; joy.innerHTML = '<i></i>'; $('#stage').appendChild(joy); const knob = joy.firstChild;
   const upd = e => { const r = joy.getBoundingClientRect(), R = r.width / 2; let x = (e.clientX - r.left - R) / R, y = (e.clientY - r.top - R) / R; const m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m; }
     JOY.x = x; JOY.y = y; knob.style.transform = `translate(${x * R * 0.6}px,${y * R * 0.6}px)`; poke(); };
@@ -1881,7 +1894,7 @@ function setupViewer() {
   joy.addEventListener('pointermove', e => { if (JOY.id === e.pointerId) upd(e); });
   const end = e => { if (JOY.id !== e.pointerId) return; JOY.id = null; JOY.x = JOY.y = 0; knob.style.transform = ''; };
   joy.addEventListener('pointerup', end); joy.addEventListener('pointercancel', end);
-  const help = () => { $('#hint').innerHTML = mode === 'fp' ? 'Палец по экрану — осмотреться · джойстик — идти (через двери — в другие комнаты) · тап по двери, шкафу, комоду — открыть · план внизу — тап, чтобы встать туда'
+  const help = () => { $('#hint').innerHTML = mode === 'fp' ? 'Палец по экрану — осмотреться · два пальца — приблизить · джойстик — идти (через двери — в другие комнаты) · тап по двери, шкафу, комоду — открыть · план внизу — тап, чтобы встать туда'
     : 'Палец — крутить, двумя — приблизить и сдвинуть · тап по двери/шкафу — открыть · джойстик или «Внутри» — пройтись по квартире'; };
   let ht = null; const showHelp = () => { help(); const h = $('#hint'); h.style.opacity = 1; clearTimeout(ht); ht = setTimeout(() => { h.style.opacity = 0; }, 7000); };
   $('#hint').style.transition = 'opacity .6s';

@@ -145,3 +145,6 @@ body.viewer .hint{left:150px;right:12px;max-width:none;bottom:12px}
   body.viewer #mapBox{right:8px;bottom:8px}
   body.viewer #mapBox .mapcap{display:none}
 }
+
+html:has(body.viewer), body.viewer{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body.viewer select, body.viewer button{touch-action:manipulation}
