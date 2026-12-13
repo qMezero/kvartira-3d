@@ -1894,8 +1894,29 @@ function setupViewer() {
   joy.addEventListener('pointermove', e => { if (JOY.id === e.pointerId) upd(e); });
   const end = e => { if (JOY.id !== e.pointerId) return; JOY.id = null; JOY.x = JOY.y = 0; knob.style.transform = ''; };
   joy.addEventListener('pointerup', end); joy.addEventListener('pointercancel', end);
-  const help = () => { $('#hint').innerHTML = mode === 'fp' ? 'Палец по экрану — осмотреться · два пальца — приблизить · джойстик — идти (через двери — в другие комнаты) · тап по двери, шкафу, комоду — открыть · план внизу — тап, чтобы встать туда'
-    : 'Палец — крутить, двумя — приблизить и сдвинуть · тап по двери/шкафу — открыть · джойстик или «Внутри» — пройтись по квартире'; };
+  // кнопки над мини-картой: меню и день/ночь; меню — шторка снизу с видами и комнатами
+  const fab = document.createElement('div'); fab.id = 'vfab'; fab.innerHTML = '<button id="vMenuBtn" title="Меню">☰</button><button id="vDayBtn" title="День / ночь"></button>'; $('#stage').appendChild(fab);
+  const sheet = document.createElement('div'); sheet.id = 'vsheet'; sheet.className = 'hidden'; $('#stage').appendChild(sheet);
+  const dayBtn = fab.querySelector('#vDayBtn'), syncDay = () => { dayBtn.textContent = P.view.day ? '☀' : '☾'; dayBtn.classList.toggle('night', !P.view.day); };
+  dayBtn.onclick = () => { P.view.day = !P.view.day; updateSun(); syncDay(); toast(P.view.day ? 'День — солнце через окна' : 'Ночь — горят только лампы'); }; syncDay();
+  const VIEWS = [['overview', '⟲ Обзор', () => goOverview()], ['top', '▦ Сверху', () => goTop()], ['inside', '👁 Внутри', () => { lastFpView = 'inside'; goInside(); }],
+    ['door', '🚪 От двери', () => { lastFpView = 'door'; goFrom('door'); }], ['window', '🪟 От окна', () => { lastFpView = 'window'; goFrom('window'); }]];
+  const drawSheet = () => {
+    const cur = mode === 'fp' ? lastFpView : mode;
+    sheet.innerHTML = `<div class="vgrab"></div><div class="vh">Как смотреть</div><div class="vgrid">${VIEWS.map(([k, n]) => `<button data-v="${k}" class="${cur === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+      <div class="vh">Комната</div><div class="vgrid">${[['-1', '🏠 Вся квартира']].concat(P.rooms.map((r, i) => [String(i), r.name])).map(([i, n]) => `<button data-r="${i}" class="${(i === '-1' ? P.whole : !P.whole && +i === P.active) ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>
+      <div class="vgrid" style="margin-top:10px"><button data-day="1" class="${P.view.day ? 'on' : ''}">☀ День</button><button data-day="0" class="${!P.view.day ? 'on' : ''}">☾ Ночь</button></div>
+      <button class="vclose">Закрыть</button>`;
+    sheet.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { VIEWS.find(v => v[0] === b.dataset.v)[2](); closeSheet(); });
+    sheet.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { const sel = $('#roomSel'); sel.value = b.dataset.r; sel.dispatchEvent(new Event('change')); closeSheet(); });
+    sheet.querySelectorAll('[data-day]').forEach(b => b.onclick = () => { P.view.day = b.dataset.day === '1'; updateSun(); syncDay(); drawSheet(); });
+    sheet.querySelector('.vclose').onclick = closeSheet;
+  };
+  const closeSheet = () => sheet.classList.add('hidden');
+  fab.querySelector('#vMenuBtn').onclick = () => { if (sheet.classList.contains('hidden')) { drawSheet(); sheet.classList.remove('hidden'); } else closeSheet(); };
+  cv.addEventListener('pointerdown', () => closeSheet());
+  const help = () => { $('#hint').innerHTML = mode === 'fp' ? 'Палец по экрану — осмотреться · два пальца — приблизить · джойстик — идти (через двери — в другие комнаты) · тап по двери, шкафу, комоду — открыть · план внизу — тап, чтобы встать туда · ☰ — виды и комнаты'
+    : 'Палец — крутить, двумя — приблизить и сдвинуть · тап по двери/шкафу — открыть · джойстик — пройтись по квартире · ☰ — виды и комнаты · ☀ — день/ночь'; };
   let ht = null; const showHelp = () => { help(); const h = $('#hint'); h.style.opacity = 1; clearTimeout(ht); ht = setTimeout(() => { h.style.opacity = 0; }, 7000); };
   $('#hint').style.transition = 'opacity .6s';
   const am = applyMode; applyMode = function () { am(); showHelp(); }; showHelp();

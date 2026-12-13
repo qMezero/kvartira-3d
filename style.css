@@ -148,3 +148,20 @@ body.viewer .hint{left:150px;right:12px;max-width:none;bottom:12px}
 
 html:has(body.viewer), body.viewer{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body.viewer select, body.viewer button{touch-action:manipulation}
+
+/* просмотрщик: без верхней панели, кнопки над мини-картой, шторка-меню */
+body.viewer #top{display:none!important}
+body.viewer #app{grid-template-rows:1fr}
+body.viewer #stage{grid-row:1;grid-column:1}
+#vfab{display:none}
+body.viewer #vfab{display:flex;flex-direction:column;gap:10px;position:absolute;right:12px;z-index:6;bottom:calc(200px + 12px + 40px)}
+body.viewer #vfab button{width:54px;height:54px;border-radius:50%;font-size:24px;padding:0;background:rgba(27,31,38,.92);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.4);touch-action:manipulation}
+body.viewer #vfab #vDayBtn{background:#f3c27a;color:#3a2600}
+body.viewer #vfab #vDayBtn.night{background:#2b3550;color:#cfe0ff}
+#vsheet{position:absolute;left:0;right:0;bottom:0;z-index:8;background:rgba(27,31,38,.97);border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:8px 14px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.45);max-height:75%;overflow:auto}
+#vsheet .vgrab{width:44px;height:5px;border-radius:3px;background:#4a5466;margin:2px auto 8px}
+#vsheet .vh{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.8px;margin:8px 2px 6px}
+#vsheet .vgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#vsheet .vgrid button{padding:12px 8px;font-size:15px;border-radius:12px;touch-action:manipulation}
+#vsheet .vclose{width:100%;margin-top:12px;padding:12px;border-radius:12px;font-size:15px}
+@media (max-width:820px){ body.viewer #vfab{bottom:calc(125px + 8px + 22px)} body.viewer .hint{top:calc(10px + env(safe-area-inset-top))} }
