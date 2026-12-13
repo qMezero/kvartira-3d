@@ -529,5 +529,606 @@
 "normal",
 "rough"
 ]
+},
+{
+"id": "Bricks097",
+"cat": "wall",
+"name": "Кирпич красный старый",
+"size": 120,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Bricks060",
+"cat": "wall",
+"name": "Кирпич белый",
+"size": 105,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Bricks051",
+"cat": "wall",
+"name": "Кирпич оранжевый",
+"size": 125,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Bricks061",
+"cat": "wall",
+"name": "Кирпич серый",
+"size": 105,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Bricks053",
+"cat": "wall",
+"name": "Кирпич песочный",
+"size": 130,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Bricks085",
+"cat": "wall",
+"name": "Кирпич лофт",
+"size": 240,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "PaintedBricks004",
+"cat": "wall",
+"name": "Кирпич крашеный белый",
+"size": 155,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "WoodSiding008",
+"cat": "wall",
+"name": "Рейки тёмные",
+"size": 150,
+"maps": [
+"color",
+"metal",
+"normal",
+"rough"
+]
+},
+{
+"id": "WoodSiding009",
+"cat": "wall",
+"name": "Вагонка белая",
+"size": 150,
+"maps": [
+"color",
+"metal",
+"normal",
+"rough"
+]
+},
+{
+"id": "WoodSiding013",
+"cat": "wall",
+"name": "Вагонка натуральная",
+"size": 140,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "WoodSiding011",
+"cat": "wall",
+"name": "Рейки орех",
+"size": 140,
+"maps": [
+"color",
+"normal"
+]
+},
+{
+"id": "Plaster001",
+"cat": "wall",
+"name": "Штукатурка белая",
+"size": 150,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Concrete048",
+"cat": "wall",
+"name": "Микроцемент светлый",
+"size": 200,
+"maps": [
+"color",
+"metal",
+"normal",
+"rough"
+]
+},
+{
+"id": "Concrete047A",
+"cat": "wall",
+"name": "Микроцемент бежевый",
+"size": 200,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Concrete034",
+"cat": "wall",
+"name": "Бетон серый",
+"size": 110,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Paint004",
+"cat": "wall",
+"name": "Краска фактурная",
+"size": 100,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Rock051",
+"cat": "wall",
+"name": "Камень сланец",
+"size": 150,
+"maps": [
+"color",
+"metal",
+"normal",
+"rough"
+]
+},
+{
+"id": "Granite002A",
+"cat": "tile",
+"name": "Гранит светло-серый",
+"size": 150,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Granite001A",
+"cat": "tile",
+"name": "Гранит бежевый",
+"size": 150,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Granite006A",
+"cat": "tile",
+"name": "Гранит коричневый",
+"size": 150,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Granite007A",
+"cat": "tile",
+"name": "Гранит тёмный пёстрый",
+"size": 150,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Granite003A",
+"cat": "tile",
+"name": "Гранит серый",
+"size": 150,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Tiles071",
+"cat": "tile",
+"name": "Гексагон белый",
+"size": 45,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Tiles072",
+"cat": "tile",
+"name": "Гексагон тёмный",
+"size": 45,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Tiles070",
+"cat": "tile",
+"name": "Гексагон мелкий серый",
+"size": 60,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Tiles069",
+"cat": "tile",
+"name": "Гексагон мятный узор",
+"size": 60,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Tiles066",
+"cat": "tile",
+"name": "Гексагон терракота",
+"size": 45,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Tiles131",
+"cat": "tile",
+"name": "Плитка-пэчворк (цементная)",
+"size": 150,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Tiles036",
+"cat": "tile",
+"name": "Плитка квадратная белая",
+"size": 60,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Tiles032",
+"cat": "tile",
+"name": "Кабанчик зелёный",
+"size": 60,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Tiles035",
+"cat": "tile",
+"name": "Мозаика серо-синяя",
+"size": 50,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Tiles010",
+"cat": "tile",
+"name": "Кабанчик белый",
+"size": 60,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Tiles029",
+"cat": "tile",
+"name": "Кабанчик изумрудный",
+"size": 60,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Tiles143",
+"cat": "tile",
+"name": "Керамогранит песочный",
+"size": 200,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Cork004",
+"cat": "floor",
+"name": "Пробка",
+"size": 60,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Carpet001",
+"cat": "floor",
+"name": "Ковролин светлый",
+"size": 150,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Concrete036",
+"cat": "floor",
+"name": "Наливной пол серый",
+"size": 200,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Wood089",
+"cat": "wood",
+"name": "Дуб серый",
+"size": 80,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Wood087",
+"cat": "wood",
+"name": "Дуб светлый шпон",
+"size": 80,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Wood088",
+"cat": "wood",
+"name": "Ясень натуральный",
+"size": 80,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Fabric019",
+"cat": "fabric",
+"name": "Ткань белая",
+"size": 30,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Fabric032",
+"cat": "fabric",
+"name": "Рогожка светлая",
+"size": 40,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Fabric031",
+"cat": "fabric",
+"name": "Шерсть серая",
+"size": 40,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Fabric018",
+"cat": "fabric",
+"name": "Шенилл зелёный",
+"size": 40,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Fabric068",
+"cat": "fabric",
+"name": "Велюр терракота",
+"size": 30,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Fabric016",
+"cat": "fabric",
+"name": "Велюр пыльная роза",
+"size": 30,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Fabric020",
+"cat": "fabric",
+"name": "Велюр ультрамарин",
+"size": 30,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Fabric017",
+"cat": "fabric",
+"name": "Велюр бирюза",
+"size": 30,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Fabric023",
+"cat": "fabric",
+"name": "Джинс синий",
+"size": 40,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Fabric045",
+"cat": "fabric",
+"name": "Букле молочное",
+"size": 30,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Metal048A",
+"cat": "metal",
+"name": "Латунь полированная",
+"size": 50,
+"maps": [
+"color",
+"metal",
+"normal",
+"rough"
+]
+},
+{
+"id": "Metal042A",
+"cat": "metal",
+"name": "Латунь матовая",
+"size": 50,
+"maps": [
+"color",
+"metal",
+"normal",
+"rough"
+]
+},
+{
+"id": "Metal034",
+"cat": "metal",
+"name": "Золото",
+"size": 50,
+"maps": [
+"color",
+"metal",
+"normal",
+"rough"
+]
+},
+{
+"id": "Metal028",
+"cat": "metal",
+"name": "Чёрный металл",
+"size": 50,
+"maps": [
+"color",
+"metal",
+"normal",
+"rough"
+]
 }
 ]

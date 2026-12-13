@@ -190,3 +190,9 @@ body.viewer #vsheet{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
   body.viewer #mapBox{bottom:calc(12px + env(safe-area-inset-bottom))}
   body.viewer #vfab{bottom:calc(125px + 12px + 24px + env(safe-area-inset-bottom))}
 }
+
+#vUpDn{display:none}
+body.viewer #vUpDn{display:flex;flex-direction:column;align-items:center;gap:4px;position:absolute;left:150px;bottom:calc(30px + env(safe-area-inset-bottom));z-index:6}
+body.viewer #vUpDn button{width:46px;height:46px;border-radius:50%;font-size:18px;padding:0;background:rgba(27,31,38,.9);touch-action:none}
+body.viewer #vUpDn span{font-size:11px;color:#c3cad6;text-shadow:0 1px 2px #000}
+body.viewer #vUpDn.dim{opacity:.55}

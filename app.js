@@ -22,7 +22,8 @@ const CUT = 1.15;   // высота «среза» стен в обзоре вс
    правки, перетаскивание, сохранение выключены; проект — из project.json рядом */
 const VIEW = !!window.KV_VIEW;
 if (VIEW) document.body.classList.add('viewer');
-const JOY = { x: 0, y: 0, id: null };   // экранный джойстик (ходьба пальцем)
+const JOY = { x: 0, y: 0, id: null, h: 0 };
+function drawEye() { const el = $('#eyeH'); if (el) el.textContent = Math.round(camera.position.y * 100) + ' см'; }   // экранный джойстик (ходьба пальцем)
 const TP = new Map();   // пальцы на сцене (просмотрщик): двумя — щипок
 
 /* ============================== КАТАЛОГИ ============================== */
@@ -57,6 +58,42 @@ const FURN = {
   mirror:    { cat: 'Ванная', name: 'Зеркало', w: 60, d: 3, h: 80, elev: 110, parts: { body: '#c9ccd1' } },
   hallway:   { cat: 'Прихожая', name: 'Вешалка с обувницей', w: 100, d: 35, h: 190, parts: { body: { t: 'Wood049' } } },
   box:       { cat: 'Прихожая', name: 'Коробка (любой предмет)', w: 60, d: 60, h: 60, parts: { body: '#9aa4b1' } },
+  // ---- добавлено 13.12 ----
+  bed1:      { cat: 'Спальня', name: 'Кровать односпальная', w: 90, d: 205, h: 90, parts: { body: { t: 'Wood049' }, fabric: { t: 'Fabric032' }, linen: '#f1eee8' } },
+  bunk:      { cat: 'Спальня', name: 'Кровать двухъярусная', w: 95, d: 205, h: 170, parts: { body: { t: 'Wood088' }, linen: '#eef0f3' } },
+  vanity:    { cat: 'Спальня', name: 'Туалетный столик с зеркалом', w: 100, d: 45, h: 75, open: 1, parts: { body: '#f1eee8', front: '#f1eee8', top: { t: 'Wood087' } } },
+  cornersofa:{ cat: 'Гостиная', name: 'Угловой диван', w: 260, d: 170, h: 85, parts: { fabric: { t: 'Fabric031' }, body: '#2f3238' } },
+  coffeetable:{ cat: 'Гостиная', name: 'Журнальный столик', w: 100, d: 60, h: 42, parts: { top: { t: 'Wood066' }, body: { t: 'Metal028' } } },
+  roundtable:{ cat: 'Гостиная', name: 'Стол круглый', w: 100, d: 100, h: 75, parts: { top: { t: 'Wood087' }, body: '#2b2b2b' } },
+  pouf:      { cat: 'Гостиная', name: 'Пуф', w: 50, d: 50, h: 42, parts: { fabric: { t: 'Fabric045' } } },
+  openshelf: { cat: 'Гостиная', name: 'Стеллаж открытый (металл)', w: 80, d: 35, h: 180, parts: { body: { t: 'Metal028' }, top: { t: 'Wood088' } } },
+  curtain:   { cat: 'Гостиная', name: 'Шторы', w: 200, d: 10, h: 260, parts: { fabric: { t: 'Fabric032' }, body: { t: 'Metal028' } } },
+  painting:  { cat: 'Гостиная', name: 'Картина', w: 80, d: 3, h: 60, elev: 140, parts: { body: '#1c1d20', front: '#c96b4a' } },
+  plant:     { cat: 'Гостиная', name: 'Растение в кашпо', w: 45, d: 45, h: 120, parts: { body: '#e8e4dc', fabric: '#3f6b3a' } },
+  roundrug:  { cat: 'Гостиная', name: 'Ковёр круглый', w: 160, d: 160, h: 1, parts: { fabric: { t: 'Carpet001' } } },
+  monitor:   { cat: 'Кабинет', name: 'Монитор', w: 60, d: 20, h: 45, elev: 75, parts: { body: '#1c1d20' } },
+  tallcab:   { cat: 'Кабинет', name: 'Шкаф-пенал', w: 45, d: 40, h: 200, open: 1, parts: { body: { t: 'Wood049' }, front: '#ece6dc' } },
+  island:    { cat: 'Кухня', name: 'Кухонный остров', w: 180, d: 90, h: 90, open: 1, parts: { body: '#efece6', front: '#e9e4da', top: { t: 'Granite002A' } } },
+  barcounter:{ cat: 'Кухня', name: 'Барная стойка', w: 150, d: 40, h: 110, parts: { top: { t: 'Wood066' }, body: { t: 'Metal028' } } },
+  barstool:  { cat: 'Кухня', name: 'Барный стул', w: 40, d: 40, h: 100, parts: { fabric: { t: 'Leather037' }, body: { t: 'Metal028' } } },
+  stool:     { cat: 'Кухня', name: 'Табурет', w: 35, d: 35, h: 45, parts: { top: { t: 'Wood087' }, body: { t: 'Wood087' } } },
+  dishwasher:{ cat: 'Техника', name: 'Посудомоечная машина (встроенная)', w: 60, d: 57, h: 82, open: 1, parts: { front: '#e9e4da', body: '#dfe2e5' } },
+  ovencol:   { cat: 'Техника', name: 'Пенал: духовка + СВЧ', w: 60, d: 58, h: 214, open: 1, parts: { body: '#efece6', front: '#e9e4da' } },
+  microwave: { cat: 'Техника', name: 'Микроволновка', w: 48, d: 36, h: 28, elev: 90, open: 1, parts: { body: '#e8e9eb' } },
+  coffee:    { cat: 'Техника', name: 'Кофемашина', w: 24, d: 40, h: 34, elev: 90, parts: { body: '#1c1d20' } },
+  fridge2:   { cat: 'Техника', name: 'Холодильник двухдверный', w: 91, d: 72, h: 178, open: 1, parts: { body: { t: 'Metal009' } } },
+  dryer:     { cat: 'Техника', name: 'Сушильная машина', w: 60, d: 60, h: 85, open: 1, parts: { body: '#f4f4f2' } },
+  ac:        { cat: 'Техника', name: 'Кондиционер (настенный блок)', w: 80, d: 20, h: 28, elev: 225, parts: { body: '#f6f6f4' } },
+  radiator:  { cat: 'Техника', name: 'Радиатор отопления', w: 80, d: 10, h: 50, elev: 12, parts: { body: '#f4f4f2' } },
+  boiler:    { cat: 'Техника', name: 'Водонагреватель', w: 45, d: 45, h: 80, elev: 150, parts: { body: '#f4f4f2' } },
+  wallsink:  { cat: 'Ванная', name: 'Раковина подвесная', w: 55, d: 45, h: 18, elev: 72, parts: { body: '#f8f8f6' } },
+  walltoilet:{ cat: 'Ванная', name: 'Унитаз подвесной (инсталляция)', w: 50, d: 55, h: 110, parts: { body: '#f8f8f6', front: { t: 'Tiles107' } } },
+  towelrail: { cat: 'Ванная', name: 'Полотенцесушитель', w: 50, d: 10, h: 80, elev: 90, parts: { body: { t: 'Metal012' } } },
+  bathcab:   { cat: 'Ванная', name: 'Пенал для ванной', w: 35, d: 30, h: 170, open: 1, parts: { body: '#f1eee8', front: '#f1eee8' } },
+  basket:    { cat: 'Ванная', name: 'Корзина для белья', w: 40, d: 35, h: 55, parts: { body: { t: 'Wicker010A' } } },
+  shoecab:   { cat: 'Прихожая', name: 'Обувница', w: 80, d: 30, h: 100, open: 1, parts: { body: { t: 'Wood049' }, front: '#ece6dc' } },
+  coatstand: { cat: 'Прихожая', name: 'Вешалка напольная', w: 50, d: 50, h: 175, parts: { body: { t: 'Wood066' } } },
+  floormirror:{ cat: 'Прихожая', name: 'Зеркало напольное', w: 60, d: 5, h: 170, parts: { body: { t: 'Metal034' } } },
 };
 const PART_RU = { body: 'Корпус', front: 'Фасад', top: 'Столешница', fabric: 'Обивка / ткань', linen: 'Бельё' };
 const LAMPS = {
@@ -462,6 +499,85 @@ function clothes(g, x0, sw, H, cd, zz) { const cl = ['#5b6c84', '#c9b79c', '#7d4
 const LEGS = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
 const BUILD = {
   box(g, p, W, D, H, MT) { bx(g, MT('body'), W, H, D, 0, H / 2, 0); },
+  bed1(...a) { BUILD.bed(...a); },
+  bunk(g, p, W, D, H, MT) { const B = MT('body'), Ln = MT('linen'), t = 0.06;
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => bx(g, B, t, H, t, a * (W / 2 - t / 2), H / 2, b * (D / 2 - t / 2)));
+    [0.25, H * 0.6].forEach(y => { bx(g, B, W, 0.12, 0.03, 0, y, D / 2 - 0.015); bx(g, B, W, 0.12, 0.03, 0, y, -D / 2 + 0.015); bx(g, B, 0.03, 0.12, D, -W / 2 + 0.015, y, 0); bx(g, B, 0.03, 0.12, D, W / 2 - 0.015, y, 0);
+      rb(g, Ln, W - 0.1, 0.16, D - 0.1, 0.04, 0, y + 0.1, 0); rb(g, Ln, W - 0.3, 0.1, 0.35, 0.04, 0, y + 0.22, -D / 2 + 0.3); });
+    bx(g, B, W, 0.15, 0.03, 0, H - 0.1, D / 2 - 0.015); for (let y = 0.45; y < H * 0.6; y += 0.28) bx(g, B, 0.04, 0.03, 0.03, W / 2 - 0.02, y, D / 2 - 0.2); },
+  vanity(g, parts, W, D, H, MT) { const B = MT('body'); bx(g, MT('top'), W, 0.03, D, 0, H - 0.015, 0); LEGS.forEach(([a, b]) => bx(g, B, 0.035, H - 0.18, 0.035, a * (W / 2 - 0.03), (H - 0.18) / 2, b * (D / 2 - 0.03)));
+    const t = 0.018; bx(g, B, W - 0.04, 0.15, D - 0.04, 0, H - 0.105, 0); drawers(g, parts, MT('front'), fix('inner'), -W / 2 + 0.03, W - 0.06, H - 0.18, 0.15, 1, D / 2, D - 0.08, t);
+    bx(g, B, W * 0.7, 0.8, 0.025, 0, H + 0.45, -D / 2 + 0.03); bx(g, fix('mirror'), W * 0.7 - 0.04, 0.76, 0.004, 0, H + 0.45, -D / 2 + 0.045); },
+  cornersofa(g, p, W, D, H, MT) { const B = MT('body'), Fb = MT('fabric'), seatD = 0.95, leg = 0.08, base = 0.2, back = 0.22, seatH = 0.44;
+    rb(g, B, W, base, seatD, 0.03, 0, leg + base / 2, -D / 2 + seatD / 2); rb(g, B, seatD, base, D - seatD, 0.03, W / 2 - seatD / 2, leg + base / 2, seatD / 2);
+    rb(g, Fb, W, H - leg, back, 0.05, 0, leg + (H - leg) / 2, -D / 2 + back / 2); rb(g, Fb, 0.2, H * 0.75 - leg, seatD, 0.05, -W / 2 + 0.1, leg + (H * 0.75 - leg) / 2, -D / 2 + seatD / 2);
+    const n = Math.max(1, Math.round((W - seatD - 0.2) / 0.7)), cw = (W - seatD - 0.2) / n;
+    for (let i = 0; i < n; i++) rb(g, Fb, cw - 0.01, seatH - leg - base + 0.04, seatD - back - 0.02, 0.06, -W / 2 + 0.2 + cw * (i + 0.5), leg + base + (seatH - leg - base) / 2, -D / 2 + back + (seatD - back) / 2);
+    rb(g, Fb, seatD - 0.02, seatH - leg - base + 0.04, D - back - 0.02, 0.06, W / 2 - seatD / 2, leg + base + (seatH - leg - base) / 2, back / 2 + 0.0);
+    LEGS.forEach(([a, b]) => bx(g, fix('steel'), 0.04, leg, 0.04, a * (W / 2 - 0.08), leg / 2, b * (D / 2 - 0.08))); },
+  coffeetable(g, p, W, D, H, MT) { bx(g, MT('top'), W, 0.03, D, 0, H - 0.015, 0); bx(g, MT('top'), W - 0.06, 0.02, D - 0.06, 0, 0.12, 0); LEGS.forEach(([a, b]) => bx(g, MT('body'), 0.025, H - 0.03, 0.025, a * (W / 2 - 0.03), (H - 0.03) / 2, b * (D / 2 - 0.03))); },
+  roundtable(g, p, W, D, H, MT) { const r = Math.min(W, D) / 2; cyl(g, MT('top'), r, r, 0.03, 0, H - 0.015, 0, 'y', 40); cyl(g, MT('body'), 0.04, 0.05, H - 0.03, 0, (H - 0.03) / 2, 0); cyl(g, MT('body'), r * 0.45, r * 0.5, 0.03, 0, 0.015, 0, 'y', 32); },
+  pouf(g, p, W, D, H, MT) { const r = Math.min(W, D) / 2; cyl(g, MT('fabric'), r * 0.97, r, H - 0.02, 0, (H - 0.02) / 2, 0, 'y', 32); cyl(g, MT('fabric'), r * 0.9, r * 0.97, 0.03, 0, H - 0.015, 0, 'y', 32); },
+  openshelf(g, p, W, D, H, MT) { const B = MT('body'), T = MT('top'); LEGS.forEach(([a, b]) => bx(g, B, 0.02, H, 0.02, a * (W / 2 - 0.01), H / 2, b * (D / 2 - 0.01)));
+    const n = Math.max(3, Math.round(H / 0.4)); for (let i = 0; i < n; i++) { const y = 0.05 + i * (H - 0.08) / (n - 1); bx(g, T, W - 0.01, 0.022, D - 0.01, 0, y, 0); if (i > 0 && i < n - 1 && i % 2) books(g, -W / 2 + 0.03, W / 2 - 0.1, y + 0.011, D * 0.8, 0, 0.3); } },
+  curtain(g, p, W, D, H, MT) { const F = MT('fabric'); cyl(g, MT('body'), 0.012, 0.012, W + 0.2, 0, H - 0.04, 0, 'x');
+    [-1, 1].forEach(side => { const pw = W * 0.3, n = 7; for (let i = 0; i < n; i++) { const x = side * (W / 2 - pw / 2) + (i - (n - 1) / 2) * pw / n; bx(g, F, pw / n + 0.01, H - 0.08, 0.012, x, (H - 0.08) / 2, (i % 2 ? 1 : -1) * 0.018); } }); },
+  painting(g, p, W, D, H, MT) { bx(g, MT('body'), W, H, D, 0, H / 2, 0); bx(g, getMat('#f3f0ea', { rough: 0.8 }), W - 0.05, H - 0.05, 0.004, 0, H / 2, D / 2 + 0.001);
+    bx(g, MT('front'), W * 0.6, H * 0.55, 0.004, 0, H * 0.52, D / 2 + 0.003); bx(g, getMat('#2e4a7d', { rough: 0.8 }), W * 0.3, H * 0.25, 0.004, W * 0.1, H * 0.4, D / 2 + 0.005); },
+  plant(g, p, W, D, H, MT) { const r = Math.min(W, D) / 2, ph = Math.min(0.45, H * 0.38), L = MT('fabric');
+    cyl(g, MT('body'), r * 0.75, r * 0.6, ph, 0, ph / 2, 0, 'y', 28); cyl(g, getMat('#3a2c24', { rough: 1 }), r * 0.7, r * 0.7, 0.02, 0, ph - 0.01, 0, 'y', 24); cyl(g, getMat('#5b4636', { rough: 0.9 }), 0.015, 0.02, H - ph - 0.15, 0, ph + (H - ph - 0.15) / 2, 0, 'y', 8);
+    let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 9; i++) { const a = rnd() * 6.28, rr = r * (0.2 + rnd() * 0.8), y = ph + 0.15 + rnd() * (H - ph - 0.3), sz = r * (0.45 + rnd() * 0.4); const m = new THREE.Mesh(new THREE.IcosahedronGeometry(sz, 1), L); m.position.set(Math.cos(a) * rr, y, Math.sin(a) * rr); m.scale.set(1, 0.75, 1); m.castShadow = m.receiveShadow = true; g.add(m); } },
+  roundrug(g, p, W, D, H, MT) { const h = Math.max(0.008, H); cyl(g, MT('fabric'), W / 2, W / 2, h, 0, h / 2, 0, 'y', 48).castShadow = false; },
+  monitor(g, p, W, D, H, MT) { const B = MT('body'); bx(g, B, W, H * 0.62, 0.02, 0, H * 0.62, -D / 2 + 0.06); bx(g, fix('dglass'), W - 0.012, H * 0.62 - 0.012, 0.003, 0, H * 0.62, -D / 2 + 0.071);
+    bx(g, B, 0.04, H * 0.35, 0.02, 0, H * 0.18, -D / 2 + 0.04); bx(g, B, 0.22, 0.012, D * 0.8, 0, 0.006, 0); bx(g, getMat('#2a2b2f', { rough: 0.6 }), W * 0.7, 0.015, 0.14, 0, 0.0075, D / 2 + 0.06); },
+  tallcab(g, parts, W, D, H, MT) { const t = 0.018, B = MT('body'), I = fix('inner'), { cd, zc } = carcass(g, B, W, D, H, t, 0.06, I);
+    for (let y = 0.4; y < H - 0.2; y += 0.38) { bx(g, I, W - 2 * t, t, cd - 0.02, 0, y, zc); books(g, -W / 2 + t + 0.01, W / 2 - t - 0.04, y + t / 2, cd * 0.7, zc, 0.3); }
+    hinged(g, parts, MT('front'), 1, -W / 2, W, 0.003, H - 0.006, D / 2, t); },
+  island(g, parts, W, D, H, MT) { const half = D / 2 - 0.02; [-1, 1].forEach(sd => { const sub = new THREE.Group(); sub.rotation.y = sd > 0 ? 0 : Math.PI; sub.position.z = sd * D / 4; g.add(sub);
+      kitchenBase(sub, parts, W, half, H - 0.04, MT, sd > 0 ? 'drawers' : 'doors'); sub.children.slice().forEach(c => { if (c.isMesh && c.position.y > H - 0.1) { sub.remove(c); } }); });
+    bx(g, MT('top'), W + 0.06, 0.04, D + 0.06, 0, H - 0.02, 0); },
+  barcounter(g, p, W, D, H, MT) { bx(g, MT('top'), W, 0.04, D, 0, H - 0.02, 0); bx(g, MT('body'), 0.06, H - 0.04, 0.06, -W / 2 + 0.1, (H - 0.04) / 2, 0); bx(g, MT('body'), 0.06, H - 0.04, 0.06, W / 2 - 0.1, (H - 0.04) / 2, 0); bx(g, MT('body'), W - 0.2, 0.03, 0.03, 0, 0.25, 0); },
+  barstool(g, p, W, D, H, MT) { const r = Math.min(W, D) / 2, sh = H * 0.76; cyl(g, MT('fabric'), r * 0.9, r * 0.85, 0.07, 0, sh, 0, 'y', 28); cyl(g, MT('body'), 0.025, 0.025, sh - 0.03, 0, (sh - 0.03) / 2, 0);
+    cyl(g, MT('body'), r * 0.8, r * 0.8, 0.02, 0, 0.01, 0, 'y', 28); const ring = new THREE.Mesh(new THREE.TorusGeometry(r * 0.6, 0.01, 6, 24), MT('body')); ring.rotation.x = Math.PI / 2; ring.position.y = sh * 0.4; g.add(ring);
+    rb(g, MT('fabric'), W * 0.85, H - sh - 0.04, 0.05, 0.02, 0, sh + (H - sh) / 2, -D / 2 + 0.05); },
+  stool(g, p, W, D, H, MT) { cyl(g, MT('top'), W / 2, W / 2, 0.03, 0, H - 0.015, 0, 'y', 28); [0, 1, 2, 3].forEach(i => { const a = i * Math.PI / 2 + Math.PI / 4; bx(g, MT('body'), 0.03, H - 0.03, 0.03, Math.cos(a) * W * 0.32, (H - 0.03) / 2, Math.sin(a) * W * 0.32); }); },
+  dishwasher(g, parts, W, D, H, MT) { const B = MT('body'), I = getMat('#c9ced3', { rough: 0.35, metal: 0.6 }); bx(g, fix('plinth'), W - 0.004, 0.1, 0.02, 0, 0.05, D / 2 - 0.05);
+    bx(g, I, W - 0.02, H - 0.12, D - 0.06, 0, 0.1 + (H - 0.12) / 2, -0.03); [0.3, 0.6].forEach(y => { for (let x = -W / 2 + 0.06; x < W / 2 - 0.04; x += 0.04) bx(g, fix('chrome'), 0.004, 0.08, D - 0.12, x, y, -0.03); });
+    const pv = new THREE.Group(); pv.position.set(0, 0.1, D / 2 - 0.02); g.add(pv); bx(pv, MT('front'), W - 0.004, H - 0.1, 0.02, 0, (H - 0.1) / 2, -0.01); bx(pv, fix('handle'), W * 0.5, 0.015, 0.02, 0, H - 0.16, 0.012); parts.flaps.push({ pivot: pv, ang: 1.4 }); },
+  ovencol(g, parts, W, D, H, MT) { const t = 0.018, B = MT('body'), F = MT('front'), { cd, zc } = carcass(g, B, W, D, H, t, 0.1, fix('inner'), { plinthMat: fix('plinth') });
+    const oy = 0.75, oh = 0.6, my = oy + oh + 0.02, mh = 0.38;
+    hinged(g, parts, F, 1, -W / 2, W, 0.1, oy - 0.1 - 0.004, D / 2, t, { handleY: oy - 0.08 });
+    bx(g, fix('black'), W - 0.05, oh - 0.02, cd - 0.05, 0, oy + oh / 2, zc); const pv = new THREE.Group(); pv.position.set(0, oy, D / 2); g.add(pv);
+    bx(pv, fix('black'), W - 0.004, oh, 0.025, 0, oh / 2, -0.0125); bx(pv, fix('dglass'), W - 0.12, oh * 0.55, 0.004, 0, oh * 0.48, 0.002); bx(pv, fix('steel'), W * 0.7, 0.018, 0.025, 0, oh - 0.05, 0.03); parts.flaps.push({ pivot: pv, ang: 1.45 });
+    bx(g, fix('black'), W - 0.05, mh - 0.02, cd - 0.1, 0, my + mh / 2, zc); const mv = new THREE.Group(); mv.position.set(-W / 2 + 0.002, 0, D / 2); g.add(mv);
+    bx(mv, fix('black'), W - 0.004, mh, 0.025, W / 2, my + mh / 2, -0.0125); bx(mv, fix('dglass'), W * 0.6, mh * 0.6, 0.004, W * 0.4, my + mh / 2, 0.002); parts.doors.push({ pivot: mv, ang: -1.6 });
+    hinged(g, parts, F, 1, -W / 2, W, my + mh + 0.02, H - my - mh - 0.022, D / 2, t, { handleY: my + mh + 0.08 }); },
+  microwave(g, parts, W, D, H, MT) { const B = MT('body'); bx(g, B, W, H, D - 0.02, 0, H / 2, -0.01); bx(g, fix('black'), W * 0.72, H - 0.04, D - 0.06, -W * 0.12, H / 2, -0.015);
+    const pv = new THREE.Group(); pv.position.set(-W / 2, 0, D / 2); g.add(pv); bx(pv, fix('dglass'), W * 0.74, H - 0.02, 0.02, W * 0.37, H / 2, -0.01); parts.doors.push({ pivot: pv, ang: -1.5 });
+    bx(g, getMat('#2a2b2f', { rough: 0.5 }), W * 0.22, H - 0.04, 0.005, W / 2 - W * 0.13, H / 2, D / 2 - 0.01); },
+  coffee(g, p, W, D, H, MT) { const B = MT('body'); rb(g, B, W, H, D, 0.02, 0, H / 2, 0); bx(g, fix('steel'), W * 0.6, 0.012, D * 0.35, 0, 0.03, D * 0.25); cyl(g, fix('ceramic'), 0.035, 0.03, 0.07, 0, 0.07, D * 0.25); cyl(g, fix('chrome'), 0.012, 0.012, 0.04, 0, H * 0.55, D / 2 - 0.02); },
+  fridge2(g, parts, W, D, H, MT) { const B = MT('body'), I = getMat('#f6f7f8', { rough: 0.4 }), t = 0.03, dz = D - 0.06;
+    bx(g, B, t, H, dz, -W / 2 + t / 2, H / 2, -0.03); bx(g, B, t, H, dz, W / 2 - t / 2, H / 2, -0.03); bx(g, B, W, t, dz, 0, H - t / 2, -0.03); bx(g, B, W, 0.05, dz, 0, 0.025, -0.03); bx(g, B, W, H, t, 0, H / 2, -D / 2 + t / 2); bx(g, I, 0.02, H - 0.1, dz, -W * 0.08, H / 2, -0.03);
+    for (let y = 0.4; y < H - 0.15; y += 0.32) bx(g, fix('glass'), W - 2 * t - 0.01, 0.008, dz - 0.06, 0, y, -0.06).castShadow = false;
+    [[-W / 2, W * 0.42, -1.7], [W / 2, W * 0.58, 1.7]].forEach(([hx, dw, ang]) => { const pv = new THREE.Group(); pv.position.set(hx, 0, D / 2 - 0.03); g.add(pv); const e = hx < 0 ? 1 : -1;
+      bx(pv, B, dw - 0.004, H - 0.06, 0.05, e * dw / 2, 0.03 + (H - 0.06) / 2, -0.025); bx(pv, fix('steel'), 0.02, 0.6, 0.03, e * (dw - 0.04), H * 0.55, 0.015); parts.doors.push({ pivot: pv, ang: -e * 1.7 }); }); },
+  dryer(...a) { BUILD.washer(...a); },
+  ac(g, p, W, D, H, MT) { const B = MT('body'); rb(g, B, W, H, D, 0.03, 0, H / 2, 0); bx(g, getMat('#d7d9dc', { rough: 0.4 }), W - 0.06, 0.012, 0.004, 0, 0.04, D / 2 - 0.002); for (let i = 0; i < 6; i++) bx(g, getMat('#cfd2d5', { rough: 0.5 }), W - 0.08, 0.004, 0.06, 0, 0.012, D / 2 - 0.05 - i * 0.008); },
+  radiator(g, p, W, D, H, MT) { const B = MT('body'), n = Math.max(3, Math.round(W / 0.08)); for (let i = 0; i < n; i++) rb(g, B, W / n - 0.008, H, D, 0.01, -W / 2 + W / n * (i + 0.5), H / 2, 0);
+    cyl(g, fix('chrome'), 0.008, 0.008, 0.08, W / 2 + 0.02, H - 0.05, 0); },
+  boiler(g, p, W, D, H, MT) { const r = Math.min(W, D) / 2; cyl(g, MT('body'), r, r, H, 0, H / 2, 0, 'y', 32); cyl(g, fix('chrome'), 0.012, 0.012, 0.12, -0.08, -0.06, 0); cyl(g, fix('chrome'), 0.012, 0.012, 0.12, 0.08, -0.06, 0); cyl(g, fix('dglass'), 0.04, 0.04, 0.01, 0, H * 0.3, r, 'z'); },
+  wallsink(g, p, W, D, H, MT) { const B = MT('body'); rb(g, B, W, H, D, 0.03, 0, H / 2, 0); bx(g, getMat('#dde3e7', { rough: 0.1 }), W - 0.1, 0.004, D - 0.15, 0, H + 0.001, 0.02); cyl(g, fix('chrome'), 0.013, 0.013, 0.16, 0, H + 0.08, -D / 2 + 0.05); cyl(g, fix('chrome'), 0.01, 0.01, 0.1, 0, H + 0.15, -D / 2 + 0.1, 'z'); },
+  walltoilet(g, p, W, D, H, MT) { const B = MT('body'); bx(g, MT('front'), W + 0.1, H, 0.2, 0, H / 2, -D / 2 + 0.1); bx(g, fix('chrome'), 0.22, 0.15, 0.01, 0, H * 0.82, -D / 2 + 0.205);
+    rb(g, B, W * 0.75, 0.3, D - 0.2, 0.07, 0, 0.27, 0.1); rb(g, B, W * 0.8, 0.025, D - 0.22, 0.012, 0, 0.43, 0.1); },
+  towelrail(g, p, W, D, H, MT) { const B = MT('body'); cyl(g, B, 0.014, 0.014, H, -W / 2 + 0.02, H / 2, 0); cyl(g, B, 0.014, 0.014, H, W / 2 - 0.02, H / 2, 0); for (let y = 0.05; y < H; y += H / 7) cyl(g, B, 0.01, 0.01, W - 0.04, 0, y, 0, 'x'); },
+  bathcab(g, parts, W, D, H, MT) { const t = 0.016, B = MT('body'), { cd, zc } = carcass(g, B, W, D, H, t, 0.04, fix('inner')); for (let y = 0.4; y < H - 0.1; y += 0.32) bx(g, fix('inner'), W - 2 * t, t, cd - 0.02, 0, y, zc); hinged(g, parts, MT('front'), 1, -W / 2, W, 0.003, H - 0.006, D / 2, t); },
+  basket(g, p, W, D, H, MT) { rb(g, MT('body'), W, H, D, 0.03, 0, H / 2, 0); rb(g, getMat('#e8e4dc', { rough: 0.95 }), W * 0.9, 0.06, D * 0.9, 0.02, 0, H - 0.01, 0); },
+  shoecab(g, parts, W, D, H, MT) { const t = 0.018, B = MT('body'), { cd, zc } = carcass(g, B, W, D, H, t, 0.05, fix('inner'));
+    for (let y = 0.3; y < H - 0.1; y += 0.3) bx(g, fix('inner'), W - 2 * t, t, cd - 0.02, 0, y, zc); hinged(g, parts, MT('front'), W > 0.6 ? 2 : 1, -W / 2, W, 0.05, H - 0.054, D / 2, t, { handleY: H - 0.1 }); },
+  coatstand(g, p, W, D, H, MT) { const B = MT('body'); cyl(g, B, 0.02, 0.025, H, 0, H / 2, 0, 'y', 12); [0, 1, 2].forEach(i => { const a = i * 2.094; bx(g, B, 0.03, 0.03, W * 0.5, Math.cos(a) * W * 0.22, 0.02, Math.sin(a) * W * 0.22).rotation.y = -a + Math.PI / 2; });
+    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; cyl(g, B, 0.008, 0.008, 0.14, Math.cos(a) * 0.06, H - 0.12, Math.sin(a) * 0.06, 'x').rotation.y = -a; } },
+  floormirror(g, p, W, D, H, MT) { const pv = new THREE.Group(); pv.rotation.x = -0.12; pv.position.z = 0.05; g.add(pv); bx(pv, MT('body'), W, H, D, 0, H / 2, 0); bx(pv, fix('mirror'), W - 0.05, H - 0.05, 0.004, 0, H / 2, D / 2 + 0.001); },
   wardrobe(g, parts, W, D, H, MT) {
     const t = 0.018, B = MT('body'), F = MT('front'), I = fix('inner'), plinth = 0.08, { cd, zc } = carcass(g, B, W, D, H, t, plinth, I);
     const n = W > 1.25 ? (W > 1.9 ? 3 : 2) : 1, sw = (W - 2 * t) / n;
@@ -659,7 +775,7 @@ function buildLamp(l, v) {
   } else {
     const len = Math.max(0.1, M(l.len)), y = M(l.y), up = l.dir === 'up';
     bx(g, alu, len, 0.03, 0.05, 0, y + (up ? -0.015 : 0.015), 0); const diff = new THREE.Mesh(new THREE.BoxGeometry(len - 0.01, 0.006, 0.04), glow); diff.position.y = y + (up ? 0.003 : -0.003); g.add(diff);
-    if (H - y > 0.08) [-1, 1].forEach(k => cyl(g, alu, 0.002, 0.002, H - y, k * len * 0.4, (H + y) / 2, 0, 'y', 4));
+    if (H - y > 0.08 && l.mount !== 'surface') [-1, 1].forEach(k => cyl(g, alu, 0.002, 0.002, H - y, k * len * 0.4, (H + y) / 2, 0, 'y', 4));   /* накладная (под мебелью, в нише) — без подвесов */
     if (l.on) { const n = clamp(Math.round(len / 0.6), 2, 3);
       for (let i = 0; i < n; i++) { const x = -len / 2 + len * (i + 0.5) / n, s = new THREE.SpotLight(col, l.lm * LK / Math.PI / n * 3, 0, 1.25, 1, 2);
         s.position.set(x, y + (up ? 0.01 : -0.01), 0); s.target.position.set(x, up ? y + 5 : y - 5, 0); g.add(s, s.target); s.castShadow = sh; tuneShadow(s, 512); lights.push(s); } }
@@ -742,7 +858,7 @@ function applyMode() {
   const h = {
     overview: 'Левая кнопка — вращать · правая — сдвигать · колесо — ближе · клик по мебели — выбрать, тянуть — передвинуть · двойной клик — открыть дверцы/ящики · клик по двери — открыть',
     top: 'Вид сверху · тяните мебель и светильники мышью · колесо — масштаб',
-    fp: 'Тяните мышью — осмотреться · <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> — шагать (через двери — в соседние комнаты), <kbd>Shift</kbd> — быстрее · колесо — угол обзора · <kbd>Esc</kbd> — обзор',
+    fp: 'Тяните мышью — осмотреться · <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> — шагать (через двери — в соседние комнаты), <kbd>Shift</kbd> — быстрее · <kbd>Q</kbd>/<kbd>E</kbd> — ниже/выше (заглянуть под полки) · колесо — угол обзора · <kbd>Esc</kbd> — обзор',
   };
   if (!RU.on || mode === 'plan') $('#hint').innerHTML = h[mode] || ''; $('#hint').classList.toggle('hidden', mode === 'plan'); if (typeof rulerLabels === 'function') rulerLabels(); $('#snapBar').classList.toggle('hidden', mode === 'plan');
 }
@@ -807,7 +923,7 @@ cv.addEventListener('pointermove', e => {
     down.obj.x = fh.x * 100 - down.r.pos.x + down.off.x; down.obj.z = fh.z * 100 - down.r.pos.z + down.off.z;
     if (down.p.kind === 'item') { arrange(down.obj, down.r, !e.altKey, down); placeItem(itemObjs.get(down.obj.id).g, down.obj); }
     else { if (P.view.noOut && !inPoly(geom(down.r).pts, down.obj.x, down.obj.z)) { down.obj.x = down.last ? down.last.x : down.obj.x; down.obj.z = down.last ? down.last.z : down.obj.z; } else down.last = { x: down.obj.x, z: down.obj.z };
-      lampObjs.get(down.obj.id).g.position.set(M(down.obj.x), 0, M(down.obj.z)); }
+      if (!lampUnder(down.obj, down.r)) lampObjs.get(down.obj.id).g.position.set(M(down.obj.x), 0, M(down.obj.z)); }
     if (!sel || sel.id !== down.obj.id) select(down.p.kind, down.obj.id); reqShadow(); drawMapSoon(); return;
   }
   if (down.op) { const { r, o, w } = down.op, u = wallHit(e, r, w); if (u == null) return; o.off = Math.round(clamp(u - down.op.grab, 0, Math.max(0, w.L - o.w))); showOpGhost(r, o, w);
@@ -1175,6 +1291,23 @@ function renderLightList() {
   el.innerHTML = room().lights.map(l => `<div class="li ${sel && sel.id === l.id ? 'sel' : ''}" data-id="${l.id}"><div class="t"><span><span class="chip" style="background:#${kelvin(l.k).getHexString(THREE.SRGBColorSpace)}"></span>${esc(l.name)}</span><span class="muted">${l.on ? l.lm + ' лм' : 'выкл'}</span></div></div>`).join('') || '<div class="note">Нет светильников.</div>';
   el.querySelectorAll('.li').forEach(li => li.addEventListener('click', () => select('lamp', li.dataset.id)));
 }
+/* Лампа под мебелью (13.12): линейная или точечная, подведённая под навесной предмет (низ выше 30 см — верхние шкафы, полки,
+   ТВ на стене…), прилипает к его низу у фасада, поворачивается вдоль, линейная — по ширине предмета минус 3 см с краёв; крепление
+   становится «накладным» (без подвесов). Отвели в сторону — снова на подвесах под потолком. Возвращает true, если лампа перестроена */
+function lampUnder(l, r) {
+  if (l.type === 'bulb') return false;
+  const host = r.items.find(it => (it.elev || 0) >= 30 && it.type !== 'rug' && inPoly(itemCorners(it), l.x, l.z) || (l.under === it.id && inPoly(itemCorners(it, -8), l.x, l.z)));
+  if (host) {
+    const { az } = itemAxes(host), fz = host.d / 2 - 5, nx = host.x + az.x * fz, nz = host.z + az.z * fz, ny = Math.round(((host.elev || 0) - 3.2) * 10) / 10, nl = l.type === 'line' ? Math.max(20, Math.round(host.w - 6)) : l.len;
+    const same = l.under === host.id && l.y === ny && l.rot === host.rot && l.len === nl;
+    if (l.type === 'line') { l.x = nx; l.z = nz; l.rot = host.rot; l.len = nl; }
+    Object.assign(l, { y: ny, mount: 'surface', under: host.id, dir: 'down' });
+    if (same) { lampObjs.get(l.id).g.position.set(M(l.x), 0, M(l.z)); return true; }
+    buildLamp(l); return true;
+  }
+  if (l.under) { delete l.under; l.mount = 'hang'; l.y = Math.min(LAMPS[l.type].y, r.height - 4); buildLamp(l); return true; }
+  return false;
+}
 /* ============================== ВСТРОИТЬ МЕБЕЛЬ ============================== */
 // Выбранная мебель + щелчок по полу: задней стенкой к ближайшей стене (зазор 2 мм), ширина — до ближайших препятствий слева и
 // справа вдоль стены (стены, выступы, другая мебель на той же высоте) минус по 2 мм; по галочке — высота до потолка минус 2 мм.
@@ -1405,13 +1538,14 @@ function renderProps() {
     <div class="seg"><button id="pOn" class="${l.on ? 'on' : ''}">${l.on ? '● Включён' : '○ Выключен'}</button></div>
     <div class="row"><label>Яркость</label><span class="muted" id="lmV">${l.lm} лм</span></div><input type="range" data-k="lm" min="50" max="6000" step="50" value="${l.lm}">
     <div class="row"><label>Цвет света <span class="chip" id="kChip" style="background:#${kelvin(l.k).getHexString(THREE.SRGBColorSpace)}"></span></label><span class="muted" id="kV">${l.k} K ${kName(l.k)}</span></div><input type="range" data-k="k" min="2200" max="6500" step="100" value="${l.k}">
-    <div class="ogrid"><label>высота от пола, см<input type="number" data-k="y" value="${l.y}"></label>
+    ${l.under ? `<div class="okc">Под «${esc((r.items.find(i => i.id === l.under) || {}).name || 'мебелью')}»: держится сама — отведите в сторону, чтобы снять</div>` : l.type !== 'bulb' ? '<div class="note">Подведите под навесной шкаф или полку — лампа прилипнет к низу и подстроится по длине</div>' : ''}
+    <div class="ogrid"><label>высота от пола, см<input type="number" data-k="y" value="${l.y}"></label>${l.type !== 'bulb' ? `<label>крепление<select data-k="mount"><option value="hang" ${l.mount !== 'surface' ? 'selected' : ''}>на подвесах</option><option value="surface" ${l.mount === 'surface' ? 'selected' : ''}>накладное</option></select></label>` : ''}
     ${l.type === 'line' ? `<label>длина, см<input type="number" data-k="len" value="${l.len}"></label><label>поворот, °<input type="number" data-k="rot" value="${l.rot}"></label>
       <label>светит<select data-k="dir"><option value="down" ${l.dir !== 'up' ? 'selected' : ''}>вниз</option><option value="up" ${l.dir === 'up' ? 'selected' : ''}>вверх (на потолок)</option></select></label>` : ''}</div>
     <div class="note">Лампа 60 Вт ≈ 700 лм, светодиодная лента 1 м ≈ 400–1000 лм. 2700 K — тёплый, 4000 K — нейтральный, 6500 K — холодный.</div>
     <div class="btns"><button id="pCopy">Копия</button><button id="pDel" class="danger">Удалить</button></div>`;
     el.querySelector('#pOn').onclick = () => { l.on = !l.on; buildLamp(l); renderProps(); renderLightList(); commit(); };
-    el.querySelectorAll('[data-k]').forEach(inp => { inp.addEventListener('input', () => { const k = inp.dataset.k; l[k] = k === 'dir' ? inp.value : (+inp.value || 0); if (k === 'y') l.y = clamp(l.y, 5, r.height - 1);
+    el.querySelectorAll('[data-k]').forEach(inp => { inp.addEventListener('input', () => { const k = inp.dataset.k; l[k] = k === 'dir' || k === 'mount' ? inp.value : (+inp.value || 0); if (k === 'y') l.y = clamp(l.y, 1, r.height - 1);
       buildLamp(l); if (k === 'lm') el.querySelector('#lmV').textContent = l.lm + ' лм'; if (k === 'k') { el.querySelector('#kV').textContent = l.k + ' K ' + kName(l.k); el.querySelector('#kChip').style.background = '#' + kelvin(l.k).getHexString(THREE.SRGBColorSpace); } drawMapSoon(); });
       inp.addEventListener('change', () => { commit(); renderLightList(); }); });
     el.querySelector('#pName').addEventListener('input', e => { l.name = e.target.value; renderLightList(); scheduleCommit(); });
@@ -1898,7 +2032,8 @@ function loop() {
     if (K.KeyW || K.ArrowUp) mv.add(f); if (K.KeyS || K.ArrowDown) mv.sub(f); if (K.KeyD || K.ArrowRight) mv.add(rt); if (K.KeyA || K.ArrowLeft) mv.sub(rt);
     const jm = Math.hypot(JOY.x, JOY.y); if (jm > 0.12) { mv.addScaledVector(f, -JOY.y / jm).addScaledVector(rt, JOY.x / jm); }   // джойстик: направление; скорость — по отклонению
     const jk = jm > 0.12 ? Math.min(1, jm) : 1;
-    if (K.KeyQ || K.KeyE) { camera.position.y = clamp(camera.position.y + (K.KeyE ? sp : -sp), 0.3, M(room().height) - 0.1); poke(); }
+    const vh = (K.KeyE ? 1 : 0) - (K.KeyQ ? 1 : 0) + JOY.h;   // E/▲ — выше, Q/▼ — ниже (до 12 см от пола: заглянуть под полки)
+    if (vh) { camera.position.y = clamp(camera.position.y + vh * sp * 0.7, 0.12, M(room().height) - 0.08); poke(); drawEye(); }
     if (mv.lengthSq()) { mv.normalize().multiplyScalar(sp * jk); const nx = camera.position.x + mv.x, nz = camera.position.z + mv.z; if (walkable(nx * 100, nz * 100)) { camera.position.x = nx; camera.position.z = nz; enterRoomAt(nx * 100, nz * 100); } poke(); drawMapSoon(); }
     const e = new THREE.Euler(fp.pitch, fp.yaw, 0, 'YXZ'); if (Math.abs(camera.rotation.x - e.x) > 1e-6 || Math.abs(camera.rotation.y - e.y) > 1e-6 || Math.abs(camera.rotation.z) > 1e-6) { camera.rotation.copy(e); poke(); }
   } else if (orbit.update()) poke();
@@ -1945,6 +2080,9 @@ function setupViewer() {
   joy.addEventListener('pointerup', end); joy.addEventListener('pointercancel', end);
   // кнопки над мини-картой: меню и день/ночь; меню — шторка снизу с видами и комнатами
   const fab = document.createElement('div'); fab.id = 'vfab'; fab.innerHTML = '<button id="vRuBtn" title="Рулетка">📏</button><button id="vMenuBtn" title="Меню">☰</button><button id="vDayBtn" title="День / ночь"></button>'; $('#stage').appendChild(fab);
+  const ud = document.createElement('div'); ud.id = 'vUpDn'; ud.innerHTML = '<button data-h="1">▲</button><span id="eyeH"></span><button data-h="-1">▼</button>'; $('#stage').appendChild(ud);
+  ud.querySelectorAll('button').forEach(b => { const go = e => { e.preventDefault(); if (mode !== 'fp') { lastFpView = 'inside'; goInside(); } JOY.h = +b.dataset.h; poke(); }, stop = () => { JOY.h = 0; };
+    b.addEventListener('pointerdown', go); b.addEventListener('pointerup', stop); b.addEventListener('pointercancel', stop); b.addEventListener('pointerleave', stop); });
   const rbar = document.createElement('div'); rbar.id = 'ruBar'; rbar.className = 'hidden'; $('#stage').appendChild(rbar);
   fab.querySelector('#vRuBtn').onclick = () => { rulerToggle(); if (RU.on) { $('#hint').style.opacity = 0; toast('Рулетка: тапайте по точкам — липнет к углам и рёбрам стен, мебели, дверей'); } };
   const sheet = document.createElement('div'); sheet.id = 'vsheet'; sheet.className = 'hidden'; $('#stage').appendChild(sheet);
@@ -1968,7 +2106,7 @@ function setupViewer() {
   const closeSheet = () => sheet.classList.add('hidden');
   fab.querySelector('#vMenuBtn').onclick = () => { if (sheet.classList.contains('hidden')) { drawSheet(); sheet.classList.remove('hidden'); } else closeSheet(); };
   cv.addEventListener('pointerdown', () => closeSheet());
-  const help = () => { $('#hint').innerHTML = mode === 'fp' ? 'Палец по экрану — осмотреться · два пальца — приблизить · джойстик — идти (через двери — в другие комнаты) · тап по двери, шкафу, комоду — открыть · план внизу — тап, чтобы встать туда · ☰ — виды и комнаты'
+  const help = () => { drawEye(); $('#vUpDn').classList.toggle('dim', mode !== 'fp'); $('#hint').innerHTML = mode === 'fp' ? 'Палец по экрану — осмотреться · два пальца — приблизить · ▲▼ — выше/ниже (заглянуть под полки) · джойстик — идти (через двери — в другие комнаты) · тап по двери, шкафу, комоду — открыть · план внизу — тап, чтобы встать туда · ☰ — виды и комнаты'
     : 'Палец — крутить, двумя — приблизить и сдвинуть · тап по двери/шкафу — открыть · джойстик — пройтись по квартире · ☰ — виды и комнаты · ☀ — день/ночь'; };
   let ht = null; const showHelp = () => { help(); const h = $('#hint'); h.style.opacity = 1; clearTimeout(ht); ht = setTimeout(() => { h.style.opacity = 0; }, 7000); };
   $('#hint').style.transition = 'opacity .6s';
