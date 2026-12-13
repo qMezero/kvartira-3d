@@ -177,3 +177,16 @@ body.viewer .rul{font-size:13px;padding:2px 7px}
 
 #ruBar .rm{display:flex;gap:6px;margin-bottom:8px}
 #ruBar .rm button{flex:1;padding:8px 4px;border-radius:10px;font-size:13px}
+
+/* телефон: реальная видимая высота (у Safari 100vh включает место под его нижней панелью) + отступ под полоску «домой» */
+body.viewer, html:has(body.viewer){height:100%;overflow:hidden}
+body.viewer #app{height:100vh;height:100dvh}
+body.viewer #joy{bottom:calc(22px + env(safe-area-inset-bottom))}
+body.viewer #mapBox{bottom:calc(10px + env(safe-area-inset-bottom))}
+body.viewer #vfab{bottom:calc(200px + 12px + 40px + env(safe-area-inset-bottom))}
+body.viewer #vsheet{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+@media (max-width:820px){
+  body.viewer #joy{bottom:calc(26px + env(safe-area-inset-bottom))}
+  body.viewer #mapBox{bottom:calc(12px + env(safe-area-inset-bottom))}
+  body.viewer #vfab{bottom:calc(125px + 12px + 24px + env(safe-area-inset-bottom))}
+}
