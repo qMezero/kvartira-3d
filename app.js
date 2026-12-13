@@ -817,6 +817,7 @@ cv.addEventListener('pointermove', e => {
 });
 cv.addEventListener('pointerup', e => {
   const d = down; down = null; if (!d) return; if (mode !== 'fp' && mode !== 'plan') orbit.enabled = true;
+  if (d.viewer && RU.on) { if (!d.moved) rulerClick(e); return; }
   if (d.viewer) { if (!d.moved && d.p) { if (d.p.kind === 'opening' && d.p.door) { const st = doorState.get(d.p.door); if (st) { st.target = st.target > 0.5 ? 0 : 1; req(); } } else if (d.p.kind === 'item') toggleOpen(d.p.id); } return; }
   if (d.ruler) { if (!d.moved) rulerClick(e); return; }
   if (d.embed) { if (!d.moved) embedApply(e); return; }
@@ -1225,24 +1226,37 @@ function embedApply(e) {
 /* ============================== РУЛЕТКА (3D) ============================== */
 // Щелчки по любой поверхности (пол, стены, мебель) — точки ломаной; длины отрезков и общая; щелчок по первой точке — замкнуть, площадь.
 // Прилипает к углам комнат и мебели (14 px), Shift — по одной оси (вдоль X / Y / Z). Enter или двойной щелчок — закончить, Esc — сбросить.
-const RU = { on: false, list: [], cur: [], grp: new THREE.Group(), labels: [] };
+const RU = { on: false, obj: false, list: [], cur: [], grp: new THREE.Group(), labels: [], info: '' };
 scene.add(RU.grp); RU.grp.renderOrder = 30;
 const ruMat = new THREE.LineBasicMaterial({ color: '#ffcc33', depthTest: false, transparent: true }), ruDot = new THREE.MeshBasicMaterial({ color: '#ffcc33', depthTest: false, transparent: true });
 function rulerToggle(on) {
   RU.on = on ?? !RU.on; if (!RU.on) { RU.cur = []; } cv.style.cursor = RU.on ? 'crosshair' : 'default'; renderSnapBar(); rulerDraw();
+  if (VIEW) { syncRuBar(); const rb = $('#vRuBtn'); if (rb) rb.classList.toggle('on', RU.on); if (!RU.on) { RU.list = []; rulerDraw(); } return; }
   $('#hint').innerHTML = RU.on ? '📏 <b>Рулетка:</b> щёлкайте по точкам — пол, стены, мебель (липнет к углам) · <kbd>Shift</kbd> — строго по оси · по первой точке — замкнуть (площадь) · <kbd>Enter</kbd> / двойной щелчок — закончить · <kbd>Backspace</kbd> — убрать точку · <kbd>Esc</kbd> — сбросить' : '';
   if (!RU.on) applyMode();
 }
-function rulerSnapCands() {   // углы комнат (пол и потолок) и габариты мебели — в метрах
-  const out = []; (P.whole ? P.rooms : [room()]).forEach(r => {
-    const H = M(r.height); geom(r).pts.forEach(p => { const x = M(p.x + r.pos.x), z = M(p.z + r.pos.z); out.push(new THREE.Vector3(x, 0, z), new THREE.Vector3(x, H, z)); });
-    r.items.forEach(it => itemCorners(it).forEach(c => { const x = M(c.x + r.pos.x), z = M(c.z + r.pos.z); out.push(new THREE.Vector3(x, M(it.elev || 0), z), new THREE.Vector3(x, M((it.elev || 0) + it.h), z)); }));
-  }); return out;
+const TOUCHY = VIEW || matchMedia('(pointer: coarse)').matches;   // палец — крупнее зона прилипания
+function rulerSnapCands() {   // в метрах: точки (углы) и рёбра — комнат (пол, потолок, вертикальные углы), мебели, дверей и окон
+  const pts = [], segs = [], V = (x, y, z) => new THREE.Vector3(x, y, z);
+  (P.whole ? P.rooms : [room()]).forEach(r => {
+    const H = M(r.height), G = geom(r), W = G.pts.map(p => [M(p.x + r.pos.x), M(p.z + r.pos.z)]);
+    W.forEach(([x, z], i) => { const [x2, z2] = W[(i + 1) % W.length]; pts.push(V(x, 0, z), V(x, H, z));   /* углы комнат — без штрафа */ segs.push([V(x, 0, z), V(x, H, z)], [V(x, 0, z), V(x2, 0, z2)], [V(x, H, z), V(x2, H, z2)]); });
+    r.openings.forEach(o => { const w = G.walls[o.wall]; if (!w) return; const y0 = M(o.type === 'window' ? o.sill : 0), y1 = y0 + M(o.h);
+      const at = u => [M(r.pos.x + w.A.x + w.d.x * u), M(r.pos.z + w.A.z + w.d.z * u)], [ax, az] = at(o.off), [bx, bz] = at(o.off + o.w);
+      const c = [V(ax, y0, az), V(bx, y0, bz), V(bx, y1, bz), V(ax, y1, az)]; c.forEach(q => { q.bias = 3; pts.push(q); }); for (let i = 0; i < 4; i++) segs.push([c[i], c[(i + 1) % 4]]); });
+    r.items.forEach(it => { const y0 = M(it.elev || 0), y1 = M((it.elev || 0) + it.h), C = itemCorners(it).map(c => [M(c.x + r.pos.x), M(c.z + r.pos.z)]);
+      C.forEach(([x, z], i) => { const [x2, z2] = C[(i + 1) % 4]; const a = V(x, y0, z), b = V(x, y1, z); a.bias = b.bias = 5; pts.push(a, b);   /* мебель у самого угла комнаты — угол комнаты важнее */ segs.push([V(x, y0, z), V(x, y1, z)], [V(x, y0, z), V(x2, y0, z2)], [V(x, y1, z), V(x2, y1, z2)]); }); });
+  });
+  return { pts, segs };
 }
 function rulerPoint(e) {
-  setRay(e); const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
-  let best = null, bd = 14;   // прилипание к углам
-  for (const c of rulerSnapCands()) { const v = c.clone().project(camera); if (v.z > 1) continue; const sx = (v.x + 1) / 2 * r.width, sy = (1 - v.y) / 2 * r.height, d = Math.hypot(sx - mx, sy - my); if (d < bd) { bd = d; best = c; } }
+  setRay(e); const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top, S = rulerSnapCands();
+  const scr = c => { const v = c.clone().project(camera); return v.z > 1 ? null : [(v.x + 1) / 2 * r.width, (1 - v.y) / 2 * r.height]; };
+  let best = null, bd = TOUCHY ? 28 : 14;   // 1) углы
+  for (const c of S.pts) { const q = scr(c); if (!q) continue; const d = Math.hypot(q[0] - mx, q[1] - my) + (c.bias || 0); if (d < bd) { bd = d; best = c; } }
+  if (!best) { bd = TOUCHY ? 18 : 9;   // 2) рёбра: ближайшая точка ребра на экране
+    for (const [a, b] of S.segs) { const qa = scr(a), qb = scr(b); if (!qa || !qb) continue; const dx = qb[0] - qa[0], dy = qb[1] - qa[1], L2 = dx * dx + dy * dy || 1, t = clamp(((mx - qa[0]) * dx + (my - qa[1]) * dy) / L2, 0, 1);
+      const d = Math.hypot(qa[0] + dx * t - mx, qa[1] + dy * t - my); if (d < bd) { bd = d; best = a.clone().lerp(b, t); } } }
   let p = best ? best.clone() : null, snapped = !!best;
   if (!p) { const objs = []; RV.forEach(v => { if (v.g.visible) objs.push(v.g); });
     const h = ray.intersectObjects(objs, true).find(h => h.object.isMesh && h.object.material !== ghostMat && h.object.visible && !h.object.userData.sel);
@@ -1252,13 +1266,48 @@ function rulerPoint(e) {
   if (last && e.shiftKey) { const d = p.clone().sub(last), a = ['x', 'y', 'z'].reduce((m, k) => Math.abs(d[k]) > Math.abs(d[m]) ? k : m, 'x'); const q = last.clone(); q[a] = p[a]; p = q; }
   return { p, snapped };
 }
+/* «📐 Размеры объекта»: тап по мебели / двери / окну / стене / полу — все его размеры линиями с подписями (прежние размеры объекта убираются) */
+function objectDims(e) {
+  const V = (x, y, z) => new THREE.Vector3(x, y, z), out = [], seg = (a, b, closed) => { const m = [a, b]; m.dim = 1; out.push(m); }, lift = 0.01;
+  let info = ''; const p = pick(e);
+  if (p && p.kind === 'item') { const it = findItem(p.id), r = roomOfItem(p.id), y0 = M(it.elev || 0) + lift, y1 = M((it.elev || 0) + it.h), C = itemCorners(it).map(c => [M(c.x + r.pos.x), M(c.z + r.pos.z)]);
+    const fl = C[3], fr = C[2], br = C[1]; seg(V(fl[0], y0, fl[1]), V(fr[0], y0, fr[1])); seg(V(fr[0], y0, fr[1]), V(br[0], y0, br[1])); seg(V(fr[0], y0 - lift, fr[1]), V(fr[0], y1, fr[1]));
+    info = `${esc(it.name)}: ${Math.round(it.w * 10) / 10} × ${Math.round(it.d * 10) / 10} × ${Math.round(it.h * 10) / 10} см${it.elev ? ', от пола ' + it.elev + ' см' : ''}`; }
+  else if (p && p.kind === 'opening') { const f = findOpening(p.id), { r, o } = f, w = geom(r).walls[o.wall], y0 = M(o.type === 'window' ? o.sill : 0), y1 = y0 + M(o.h);
+    const at = u => [M(r.pos.x + w.A.x + w.d.x * u + w.nin.x * 1), M(r.pos.z + w.A.z + w.d.z * u + w.nin.z * 1)], [ax, az] = at(o.off), [bx, bz] = at(o.off + o.w);
+    seg(V(ax, y0 + lift, az), V(bx, y0 + lift, bz)); seg(V(bx, y0, bz), V(bx, y1, bz)); if (o.type === 'window') seg(V(ax, lift, az), V(ax, y0, az));
+    info = `${o.type === 'door' ? 'Дверь' : o.type === 'window' ? 'Окно' : 'Проём'}: ${o.w} × ${o.h} см${o.type === 'window' ? ', подоконник ' + o.sill + ' см от пола' : ''}`; }
+  else {
+    setRay(e); let wv = null, rv = null, best = 1e9; RV.forEach(v => { if (!v.g.visible) return; v.walls.forEach(x => { const h = ray.intersectObject(x.g, true).find(h => h.object.isMesh && h.object.material !== ghostMat); if (h && h.distance < best) { best = h.distance; wv = x; rv = v; } }); });
+    const fh = floorHit(e, 0), fr = fh && (P.whole ? P.rooms : [room()]).find(q => inPoly(geom(q).pts, fh.x * 100 - q.pos.x, fh.z * 100 - q.pos.z)), fd = fh ? camera.position.distanceTo(fh) : 1e9;
+    if (wv && best < fd - 0.02) { const r = rv.r, w = wv.w, H = M(r.height), A = [M(r.pos.x + w.A.x + w.nin.x), M(r.pos.z + w.A.z + w.nin.z)], B = [M(r.pos.x + w.B.x + w.nin.x), M(r.pos.z + w.B.z + w.nin.z)];
+      seg(V(A[0], lift, A[1]), V(B[0], lift, B[1])); seg(V(B[0], 0, B[1]), V(B[0], H, B[1])); info = `Стена ${w.i + 1} («${esc(r.name)}»): ${Math.round(w.L * 10) / 10} см, высота ${r.height} см`; }
+    else if (fr) { const G = geom(fr), m = G.pts.map(q => V(M(q.x + fr.pos.x), lift, M(q.z + fr.pos.z))); m.closed = true; m.dim = 1; out.push(m);
+      info = `«${esc(fr.name)}»: площадь ${(G.area / 10000).toFixed(2).replace('.', ',')} м², периметр ${fmtLen(G.walls.reduce((s, w) => s + w.L, 0) / 100)}`; }
+  }
+  if (!out.length) { toast('Тапните по мебели, двери, окну, стене или полу'); return; }
+  RU.list = RU.list.filter(m => !m.dim).concat(out); RU.info = info; rulerDraw(); if (VIEW) syncRuBar(); else toast(info.replace(/<[^>]+>/g, ''));
+}
 function rulerClick(e) {
+  if (RU.obj) { objectDims(e); return; }
   const r = rulerPoint(e); if (!r) return;
-  if (RU.cur.length > 2) { const f = RU.cur[0].clone().project(camera), cr = cv.getBoundingClientRect(); if (Math.hypot((f.x + 1) / 2 * cr.width - (e.clientX - cr.left), (1 - f.y) / 2 * cr.height - (e.clientY - cr.top)) < 12) { RU.cur.closed = true; rulerFinish(); return; } }
-  RU.cur.push(r.p); rulerDraw(); const n = RU.cur.length;
+  if (RU.cur.length > 2) { const f = RU.cur[0].clone().project(camera), cr = cv.getBoundingClientRect(); if (Math.hypot((f.x + 1) / 2 * cr.width - (e.clientX - cr.left), (1 - f.y) / 2 * cr.height - (e.clientY - cr.top)) < (TOUCHY ? 26 : 12)) { RU.cur.closed = true; rulerFinish(); return; } }
+  RU.cur.push(r.p); rulerDraw(); const n = RU.cur.length; if (VIEW) { syncRuBar(); return; }
   if (n > 1) toast('Отрезок: ' + fmtLen(RU.cur[n - 1].distanceTo(RU.cur[n - 2])) + (n > 2 ? ' · всего ' + fmtLen(polyLen(RU.cur)) : ''));
 }
-function rulerFinish() { if (RU.cur.length > 1) { const m = RU.cur.slice(); m.closed = !!RU.cur.closed; RU.list.push(m); } RU.cur = []; rulerDraw(); }
+function rulerFinish() { if (RU.cur.length > 1) { const m = RU.cur.slice(); m.closed = !!RU.cur.closed; RU.list.push(m); } RU.cur = []; rulerDraw(); if (VIEW) syncRuBar(); }
+function syncRuBar() {   // телефон: панель рулетки сверху — режим, длины и кнопки вместо клавиш
+  const b = $('#ruBar'); if (!b) return; b.classList.toggle('hidden', !RU.on); if (!RU.on) return; const c = RU.cur, n = c.length;
+  const last = RU.list.filter(m => !m.dim).slice(-1)[0];
+  const info = n > 1 ? `отрезок <b>${fmtLen(c[n - 1].distanceTo(c[n - 2]))}</b>${n > 2 ? ' · всего <b>' + fmtLen(polyLen(c)) + '</b>' : ''}`
+    : n === 1 ? 'тапните вторую точку' : last ? `замер: <b>${fmtLen(polyLen(last, last.closed))}</b>${last.closed ? ' · ' + polyArea(last).toFixed(2).replace('.', ',') + ' м²' : ''} · тапните — новый` : 'тапните первую точку — липнет к углам и рёбрам';
+  const mode = `<div class="rm"><button data-m="0" class="${RU.obj ? '' : 'on'}">📏 По точкам</button><button data-m="1" class="${RU.obj ? 'on' : ''}">📐 Размеры объекта</button></div>`;
+  b.innerHTML = mode + (RU.obj
+    ? `<div class="ri">${RU.info ? '📐 <b>' + RU.info + '</b>' : 'тапните по мебели, двери, окну, стене или полу'}</div><div class="rb"><button data-a="clr">Очистить</button><button data-a="exit">✕ Выйти</button></div>`
+    : `<div class="ri">📏 ${info}</div><div class="rb"><button data-a="undo" ${n ? '' : 'disabled'}>↶</button><button data-a="done" ${n > 1 ? '' : 'disabled'}>Готово</button><button data-a="clr">Очистить</button><button data-a="exit">✕</button></div>`);
+  b.querySelectorAll('[data-m]').forEach(x => x.onclick = () => { RU.obj = x.dataset.m === '1'; RU.cur = []; rulerDraw(); syncRuBar(); });
+  b.querySelectorAll('[data-a]').forEach(x => x.onclick = () => { const a = x.dataset.a; if (a === 'undo') { RU.cur.pop(); rulerDraw(); } if (a === 'done') rulerFinish(); if (a === 'clr') { RU.list = []; RU.cur = []; RU.info = ''; rulerDraw(); } if (a === 'exit') { rulerToggle(false); } syncRuBar(); });
+}
 cv.addEventListener('dblclick', () => { if (RU.on) { RU.cur.pop(); rulerFinish(); } });
 const fmtLen = m => m >= 1 ? m.toFixed(2).replace('.', ',') + ' м' : Math.round(m * 1000) / 10 + ' см';
 const polyLen = (a, closed) => a.reduce((s, p, i) => i ? s + p.distanceTo(a[i - 1]) : 0, 0) + (closed && a.length > 2 ? a[a.length - 1].distanceTo(a[0]) : 0);
@@ -1288,8 +1337,8 @@ function renderSnapBar() {
   const v = P.view, b = $('#snapBar'); if (!b) return;
   b.innerHTML = [['snapWall', '🧲 К стенам', 'Мебель прилипает к стене, если подвести ближе 12 см'], ['snapItems', '🧲 К мебели', 'Мебель встаёт встык к соседней и выравнивается по фасаду'], ['noOut', '🚫 Не за стены', 'Мебель и светильники нельзя вытащить за стены комнаты']]
     .map(([k, n, t]) => `<button data-sb="${k}" class="${v[k] ? 'on' : ''}" title="${t}">${n}</button>`).join('')
-    + `<span style="width:1px;background:var(--line);margin:0 3px"></span><button id="ruBtn" class="${RU.on ? 'on' : ''}" title="Рулетка: измерить расстояния, контуры, площадь (клавиша M)">📏 Рулетка</button>${RU.list.length ? '<button id="ruClr" class="ghost" title="Стереть все замеры">✕ замеры</button>' : ''}`;
-  b.querySelector('#ruBtn').onclick = () => rulerToggle(); const rc = b.querySelector('#ruClr'); if (rc) rc.onclick = () => { RU.list = []; RU.cur = []; rulerDraw(); renderSnapBar(); };
+    + `<span style="width:1px;background:var(--line);margin:0 3px"></span><button id="ruBtn" class="${RU.on ? 'on' : ''}" title="Рулетка: измерить расстояния, контуры, площадь (клавиша M)">📏 Рулетка</button>${RU.on ? `<button id="ruObj" class="${RU.obj ? 'on' : ''}" title="Щелчок по мебели, двери, окну, стене или полу — показать все его размеры">📐 Размеры объекта</button>` : ''}${RU.list.length ? '<button id="ruClr" class="ghost" title="Стереть все замеры">✕ замеры</button>' : ''}`;
+  b.querySelector('#ruBtn').onclick = () => rulerToggle(); const ro = b.querySelector('#ruObj'); if (ro) ro.onclick = () => { RU.obj = !RU.obj; RU.cur = []; rulerDraw(); renderSnapBar(); }; const rc = b.querySelector('#ruClr'); if (rc) rc.onclick = () => { RU.list = []; RU.cur = []; rulerDraw(); renderSnapBar(); };
   b.querySelectorAll('[data-sb]').forEach(x => x.onclick = () => { v[x.dataset.sb] = !v[x.dataset.sb]; renderSnapBar(); commit(); toast(x.title + ': ' + (v[x.dataset.sb] ? 'включено' : 'выключено')); });
   b.classList.toggle('hidden', mode === 'plan');
 }
@@ -1895,7 +1944,9 @@ function setupViewer() {
   const end = e => { if (JOY.id !== e.pointerId) return; JOY.id = null; JOY.x = JOY.y = 0; knob.style.transform = ''; };
   joy.addEventListener('pointerup', end); joy.addEventListener('pointercancel', end);
   // кнопки над мини-картой: меню и день/ночь; меню — шторка снизу с видами и комнатами
-  const fab = document.createElement('div'); fab.id = 'vfab'; fab.innerHTML = '<button id="vMenuBtn" title="Меню">☰</button><button id="vDayBtn" title="День / ночь"></button>'; $('#stage').appendChild(fab);
+  const fab = document.createElement('div'); fab.id = 'vfab'; fab.innerHTML = '<button id="vRuBtn" title="Рулетка">📏</button><button id="vMenuBtn" title="Меню">☰</button><button id="vDayBtn" title="День / ночь"></button>'; $('#stage').appendChild(fab);
+  const rbar = document.createElement('div'); rbar.id = 'ruBar'; rbar.className = 'hidden'; $('#stage').appendChild(rbar);
+  fab.querySelector('#vRuBtn').onclick = () => { rulerToggle(); if (RU.on) { $('#hint').style.opacity = 0; toast('Рулетка: тапайте по точкам — липнет к углам и рёбрам стен, мебели, дверей'); } };
   const sheet = document.createElement('div'); sheet.id = 'vsheet'; sheet.className = 'hidden'; $('#stage').appendChild(sheet);
   const dayBtn = fab.querySelector('#vDayBtn'), syncDay = () => { dayBtn.textContent = P.view.day ? '☀' : '☾'; dayBtn.classList.toggle('night', !P.view.day); };
   dayBtn.onclick = () => { P.view.day = !P.view.day; updateSun(); syncDay(); toast(P.view.day ? 'День — солнце через окна' : 'Ночь — горят только лампы'); }; syncDay();
