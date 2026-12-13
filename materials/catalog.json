@@ -1,0 +1,533 @@
+[
+{
+"id": "WoodFloor051",
+"cat": "floor",
+"name": "Паркет: дуб светлый",
+"size": 180,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "WoodFloor040",
+"cat": "floor",
+"name": "Доска: дуб натуральный",
+"size": 190,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "WoodFloor043",
+"cat": "floor",
+"name": "Доска: орех тёмный",
+"size": 130,
+"maps": [
+"color",
+"metal",
+"normal",
+"rough"
+]
+},
+{
+"id": "WoodFloor052",
+"cat": "floor",
+"name": "Ёлочка: французская",
+"size": 180,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "WoodFloor015",
+"cat": "floor",
+"name": "Ёлочка: светлая",
+"size": 120,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "WoodFloor016",
+"cat": "floor",
+"name": "Ёлочка: орех",
+"size": 120,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "WoodFloor062",
+"cat": "floor",
+"name": "Ламинат: светлый",
+"size": 200,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "WoodFloor039",
+"cat": "floor",
+"name": "Доска: беленая",
+"size": 190,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "WoodFloor064",
+"cat": "floor",
+"name": "Паркет: тёмный лак",
+"size": 150,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "WoodFloor036",
+"cat": "floor",
+"name": "Паркет: беленый",
+"size": 190,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Carpet016",
+"cat": "floor",
+"name": "Ковролин: бежевый",
+"size": 170,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Tiles107",
+"cat": "tile",
+"name": "Плитка белая 10×10",
+"size": 100,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Tiles133A",
+"cat": "tile",
+"name": "Плитка белая мелкая",
+"size": 60,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Tiles074",
+"cat": "tile",
+"name": "Шахматка чёрно-белая",
+"size": 210,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Tiles138",
+"cat": "tile",
+"name": "Плитка тёмная",
+"size": 120,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Tiles040",
+"cat": "tile",
+"name": "Керамогранит светлый",
+"size": 200,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Tiles110",
+"cat": "tile",
+"name": "Плитка под камень",
+"size": 185,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Marble021",
+"cat": "tile",
+"name": "Мрамор белый",
+"size": 150,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Marble016",
+"cat": "tile",
+"name": "Мрамор чёрный",
+"size": 150,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Travertine009",
+"cat": "tile",
+"name": "Травертин",
+"size": 120,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Terrazzo013",
+"cat": "tile",
+"name": "Терраццо",
+"size": 100,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Concrete031",
+"cat": "tile",
+"name": "Бетон",
+"size": 200,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Wallpaper001A",
+"cat": "wall",
+"name": "Обои: белые фактурные",
+"size": 60,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Wallpaper002A",
+"cat": "wall",
+"name": "Обои: светлые",
+"size": 60,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "PaintedPlaster017",
+"cat": "wall",
+"name": "Декоративная штукатурка",
+"size": 150,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Wood049",
+"cat": "wood",
+"name": "Дуб беленый",
+"size": 80,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Wood051",
+"cat": "wood",
+"name": "Венге",
+"size": 80,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Wood092",
+"cat": "wood",
+"name": "Бук",
+"size": 80,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Wood066",
+"cat": "wood",
+"name": "Орех",
+"size": 40,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Wood094",
+"cat": "wood",
+"name": "Ясень светлый",
+"size": 80,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Wood097",
+"cat": "wood",
+"name": "Берёза",
+"size": 80,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Wood096",
+"cat": "wood",
+"name": "Дуб с сучками",
+"size": 50,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Fabric030",
+"cat": "fabric",
+"name": "Рогожка серая",
+"size": 40,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Fabric061",
+"cat": "fabric",
+"name": "Лён светлый",
+"size": 40,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Fabric066",
+"cat": "fabric",
+"name": "Лён зелёный",
+"size": 40,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Fabric026",
+"cat": "fabric",
+"name": "Велюр бордовый",
+"size": 30,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Fabric022",
+"cat": "fabric",
+"name": "Велюр синий",
+"size": 30,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Carpet012",
+"cat": "fabric",
+"name": "Шенилл тёмно-синий",
+"size": 40,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Fabric028",
+"cat": "fabric",
+"name": "Велюр оливковый",
+"size": 30,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Fabric082A",
+"cat": "fabric",
+"name": "Хлопок белый",
+"size": 40,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Carpet015",
+"cat": "fabric",
+"name": "Рогожка терракота",
+"size": 40,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Leather037",
+"cat": "leather",
+"name": "Кожа коньячная",
+"size": 40,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Leather027",
+"cat": "leather",
+"name": "Кожа чёрная",
+"size": 40,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Leather035D",
+"cat": "leather",
+"name": "Кожа белая",
+"size": 30,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Leather034C",
+"cat": "leather",
+"name": "Кожа капитоне",
+"size": 30,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+},
+{
+"id": "Metal009",
+"cat": "metal",
+"name": "Металл шлифованный",
+"size": 50,
+"maps": [
+"color",
+"metal",
+"normal",
+"rough"
+]
+},
+{
+"id": "Metal012",
+"cat": "metal",
+"name": "Хром",
+"size": 50,
+"maps": [
+"color",
+"metal",
+"normal",
+"rough"
+]
+},
+{
+"id": "Wicker010A",
+"cat": "wood",
+"name": "Ротанг",
+"size": 40,
+"maps": [
+"color",
+"normal",
+"rough"
+]
+}
+]

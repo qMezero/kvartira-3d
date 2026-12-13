@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Квартира 3D — просмотр</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="icon.ico">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
+</script>
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <div class="brand"><span class="logo">◧</span> Квартира 3D</div>
+    <div class="grp">
+      <select id="roomSel" title="Что показывать: вся квартира или одна комната"></select>
+    </div>
+    <div class="grp views">
+      <button data-view="plan" title="Планировка: загрузить картинку, обвести комнаты, двери и окна">📐 Планировка</button>
+      <button data-view="overview" class="on" title="Кукольный домик: крутить мышью, колесо — ближе/дальше">⟲ Обзор</button>
+      <button data-view="top" title="Вид сверху">▦ Сверху</button>
+      <button data-view="inside" title="Встать в комнате и осматриваться, как в VR-очках">👁 Внутри</button>
+      <button data-view="door" title="Встать у двери (повторное нажатие — следующая дверь)">🚪 От двери</button>
+      <button data-view="window" title="Встать у окна (повторное нажатие — следующее окно)">🪟 От окна</button>
+    </div>
+    <div class="grp">
+      <button id="dayBtn" title="День: солнце через окна. Ночь: только ваши светильники">☀ День</button>
+    </div>
+    <div class="grp right">
+      <button id="undoBtn" class="ghost" title="Отменить (Ctrl+Z)">↶</button>
+      <button id="redoBtn" class="ghost" title="Вернуть (Ctrl+Y)">↷</button>
+      <span id="saveState" class="muted">—</span>
+      <button id="fileBtn" class="ghost" title="Файл проекта">⋯</button>
+      <div id="fileMenu" class="menu hidden">
+        <button id="expBtn">Сохранить копию проекта в файл…</button>
+        <button id="impBtn">Открыть проект из файла…</button>
+        <button id="shotBtn">Снимок экрана (PNG)</button>
+        <button id="usdzBtn">📱 Для iPhone (.usdz) — крутить и смотреть в AR</button>
+        <button id="glbBtn">Модель .glb (Android, программы на ПК)</button>
+        <button id="webBtn">🌐 Обновить ссылку для телефона (GitHub)</button>
+        <input type="file" id="impFile" accept=".json" hidden>
+      </div>
+    </div>
+  </header>
+
+  <aside id="side">
+    <nav class="tabs">
+      <button data-tab="flat" class="on">Квартира</button>
+      <button data-tab="room">Комната</button>
+      <button data-tab="open">Двери, окна</button>
+      <button data-tab="furn">Мебель</button>
+      <button data-tab="light">Свет</button>
+      <button data-tab="view">Вид</button>
+    </nav>
+    <section id="tab-flat" class="tab on"></section>
+    <section id="tab-room" class="tab"></section>
+    <section id="tab-open" class="tab"></section>
+    <section id="tab-furn" class="tab"></section>
+    <section id="tab-light" class="tab"></section>
+    <section id="tab-view" class="tab"></section>
+  </aside>
+
+  <main id="stage">
+    <canvas id="cv" tabindex="0"></canvas>
+    <canvas id="planCv" class="hidden"></canvas>
+    <div id="planBar" class="card hidden"></div>
+    <div id="snapBar" class="card"></div>
+    <div id="props" class="card hidden"></div>
+    <div id="mapBox" class="card"><canvas id="map"></canvas><div class="mapcap">План · клик — встать сюда</div></div>
+    <div id="ruLabels"></div>
+    <div id="hint" class="hint"></div>
+    <div id="toast" class="toast"></div>
+    <div id="fps" class="fps hidden"></div>
+  </main>
+</div>
+<div id="matPop" class="matpop hidden"></div>
+<div id="ask" class="ask hidden"></div>
+<input type="file" id="planFile" accept="image/*" hidden>
+<input type="file" id="modelFile" accept=".glb,.gltf" hidden>
+<script>window.KV_VIEW = true;</script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
