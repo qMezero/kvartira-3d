@@ -1956,10 +1956,12 @@ function setupViewer() {
     const cur = mode === 'fp' ? lastFpView : mode;
     sheet.innerHTML = `<div class="vgrab"></div><div class="vh">Как смотреть</div><div class="vgrid">${VIEWS.map(([k, n]) => `<button data-v="${k}" class="${cur === k ? 'on' : ''}">${n}</button>`).join('')}</div>
       <div class="vh">Комната</div><div class="vgrid">${[['-1', '🏠 Вся квартира']].concat(P.rooms.map((r, i) => [String(i), r.name])).map(([i, n]) => `<button data-r="${i}" class="${(i === '-1' ? P.whole : !P.whole && +i === P.active) ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>
+      <div class="vh">Стены в обзоре</div><div class="vgrid">${[['cut', 'Срез 1,15 м'], ['auto', 'Прятать ближние'], ['all', 'Во всю высоту']].map(([k, n]) => `<button data-w="${k}" class="${P.view[P.whole ? 'wallsWhole' : 'wallsRoom'] === k ? 'on' : ''}">${n}</button>`).join('')}</div>
       <div class="vgrid" style="margin-top:10px"><button data-day="1" class="${P.view.day ? 'on' : ''}">☀ День</button><button data-day="0" class="${!P.view.day ? 'on' : ''}">☾ Ночь</button></div>
       <button class="vclose">Закрыть</button>`;
     sheet.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { VIEWS.find(v => v[0] === b.dataset.v)[2](); closeSheet(); });
     sheet.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { const sel = $('#roomSel'); sel.value = b.dataset.r; sel.dispatchEvent(new Event('change')); closeSheet(); });
+    sheet.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { P.view[P.whole ? 'wallsWhole' : 'wallsRoom'] = b.dataset.w; wallStateDirty = true; if (mode !== 'overview') goOverview(); req(); drawSheet(); });
     sheet.querySelectorAll('[data-day]').forEach(b => b.onclick = () => { P.view.day = b.dataset.day === '1'; updateSun(); syncDay(); drawSheet(); });
     sheet.querySelector('.vclose').onclick = closeSheet;
   };
