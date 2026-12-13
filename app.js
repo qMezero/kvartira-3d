@@ -48,8 +48,8 @@ const FURN = {
   ksink:     { cat: 'Кухня', name: 'Модуль с мойкой', w: 80, d: 60, h: 90, open: 1, parts: { body: '#efece6', front: '#e9e4da', top: { t: 'Marble021' } } },
   kstove:    { cat: 'Кухня', name: 'Плита с духовкой', w: 60, d: 60, h: 90, open: 1, parts: { body: '#efece6', front: '#e9e4da', top: { t: 'Marble021' } } },
   kwall:     { cat: 'Кухня', name: 'Верхний модуль', w: 60, d: 32, h: 72, elev: 145, open: 1, parts: { body: '#efece6', front: '#e9e4da' } },
-  fridge:    { cat: 'Кухня', name: 'Холодильник', w: 60, d: 65, h: 200, open: 1, parts: { body: { t: 'Metal009' } } },
-  hood:      { cat: 'Кухня', name: 'Вытяжка', w: 60, d: 45, h: 80, elev: 155, parts: { body: { t: 'Metal009' } } },
+  fridge:    { cat: 'Кухня', name: 'Холодильник', w: 60, d: 65, h: 200, open: 1, parts: { body: '#dfe2e5' } },
+  hood:      { cat: 'Кухня', name: 'Вытяжка', w: 60, d: 45, h: 80, elev: 155, parts: { body: '#c9cdd1' } },
   bathtub:   { cat: 'Ванная', name: 'Ванна', w: 170, d: 70, h: 58, parts: { body: '#f7f7f5' } },
   shower:    { cat: 'Ванная', name: 'Душевая', w: 90, d: 90, h: 200, parts: { body: '#f7f7f5' } },
   toilet:    { cat: 'Ванная', name: 'Унитаз', w: 38, d: 65, h: 80, parts: { body: '#f7f7f5' } },
@@ -81,7 +81,7 @@ const FURN = {
   ovencol:   { cat: 'Техника', name: 'Пенал: духовка + СВЧ', w: 60, d: 58, h: 214, open: 1, parts: { body: '#efece6', front: '#e9e4da' } },
   microwave: { cat: 'Техника', name: 'Микроволновка', w: 48, d: 36, h: 28, elev: 90, open: 1, parts: { body: '#e8e9eb' } },
   coffee:    { cat: 'Техника', name: 'Кофемашина', w: 24, d: 40, h: 34, elev: 90, parts: { body: '#1c1d20' } },
-  fridge2:   { cat: 'Техника', name: 'Холодильник двухдверный', w: 91, d: 72, h: 178, open: 1, parts: { body: { t: 'Metal009' } } },
+  fridge2:   { cat: 'Техника', name: 'Холодильник двухдверный', w: 91, d: 72, h: 178, open: 1, parts: { body: '#d4d7da' } },
   dryer:     { cat: 'Техника', name: 'Сушильная машина', w: 60, d: 60, h: 85, open: 1, parts: { body: '#f4f4f2' } },
   ac:        { cat: 'Техника', name: 'Кондиционер (настенный блок)', w: 80, d: 20, h: 28, elev: 225, parts: { body: '#f6f6f4' } },
   radiator:  { cat: 'Техника', name: 'Радиатор отопления', w: 80, d: 10, h: 50, elev: 12, parts: { body: '#f4f4f2' } },
@@ -967,7 +967,7 @@ orbit = new OrbitControls(camera, cv);   // после своих обработ
 orbit.enableDamping = true; orbit.dampingFactor = 0.1; orbit.maxPolarAngle = 88 * DEG; orbit.minDistance = 0.6; orbit.maxDistance = 60; orbit.screenSpacePanning = true;
 orbit.addEventListener('change', () => { poke(); drawMapSoon(); });
 addEventListener('keydown', e => {
-  if (e.target.matches('input,select,textarea')) return; const k = e.key.toLowerCase();
+  if (e.target.matches && e.target.matches('input,select,textarea')) return; const k = (e.key || '').toLowerCase();
   if (VIEW) { fp.keys[e.code] = true; if (e.key === 'Escape' && mode === 'fp') goOverview(); return; }
   if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); undo(); return; }
   if ((e.ctrlKey || e.metaKey) && (k === 'y' || (e.shiftKey && k === 'z'))) { e.preventDefault(); redo(); return; }
